@@ -27,6 +27,42 @@ const routes: RouteRecordRaw[] = [
         meta: { title: '实验室介绍' }
       },
       {
+        path: 'lab-profiles',
+        name: 'LabProfiles',
+        component: () => import('../views/lab-management/LabProfileList.vue'),
+        meta: { title: '实验室概况管理', requiresTeacher: true }
+      },
+      {
+        path: 'teachers-manage',
+        name: 'TeachersManage',
+        component: () => import('../views/lab-management/TeacherList.vue'),
+        meta: { title: '教师信息管理', requiresTeacher: true }
+      },
+      {
+        path: 'research-directions-manage',
+        name: 'ResearchDirectionsManage',
+        component: () => import('../views/lab-management/ResearchDirectionList.vue'),
+        meta: { title: '研究方向管理', requiresTeacher: true }
+      },
+      {
+        path: 'research-achievements-manage',
+        name: 'ResearchAchievementsManage',
+        component: () => import('../views/lab-management/ResearchAchievementList.vue'),
+        meta: { title: '研究成果管理', requiresTeacher: true }
+      },
+      {
+        path: 'lab-members-manage',
+        name: 'LabMembersManage',
+        component: () => import('../views/lab-management/LabMemberList.vue'),
+        meta: { title: '实验室成员管理', requiresTeacher: true }
+      },
+      {
+        path: 'team-activities-manage',
+        name: 'TeamActivitiesManage',
+        component: () => import('../views/lab-management/TeamActivityList.vue'),
+        meta: { title: '团建活动管理', requiresTeacher: true }
+      },
+      {
         path: 'users',
         name: 'Users',
         component: () => import('../views/users/UserList.vue'),

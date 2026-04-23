@@ -22,6 +22,37 @@
           <template #title>实验室介绍</template>
         </el-menu-item>
         
+        <el-sub-menu v-if="userStore.isTeacher || userStore.isAdmin" index="lab-manage">
+          <template #title>
+            <el-icon><Management /></el-icon>
+            <span>实验室介绍管理</span>
+          </template>
+          <el-menu-item index="/lab-profiles">
+            <el-icon><OfficeBuilding /></el-icon>
+            <template #title>实验室概况</template>
+          </el-menu-item>
+          <el-menu-item index="/teachers-manage">
+            <el-icon><User /></el-icon>
+            <template #title>教师信息</template>
+          </el-menu-item>
+          <el-menu-item index="/research-directions-manage">
+            <el-icon><DataLine /></el-icon>
+            <template #title>研究方向</template>
+          </el-menu-item>
+          <el-menu-item index="/research-achievements-manage">
+            <el-icon><Document /></el-icon>
+            <template #title>研究成果</template>
+          </el-menu-item>
+          <el-menu-item index="/lab-members-manage">
+            <el-icon><User /></el-icon>
+            <template #title>实验室成员</template>
+          </el-menu-item>
+          <el-menu-item index="/team-activities-manage">
+            <el-icon><Calendar /></el-icon>
+            <template #title>团建活动</template>
+          </el-menu-item>
+        </el-sub-menu>
+        
         <el-sub-menu index="management">
           <template #title>
             <el-icon><Management /></el-icon>
