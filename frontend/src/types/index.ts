@@ -1,0 +1,419 @@
+export interface User {
+  id: number
+  username: string
+  name: string
+  email?: string
+  phone?: string
+  role: string
+  student_id?: string
+  major?: string
+  grade?: string
+  advisor?: string
+  is_active: boolean
+  created_at: string
+  updated_at?: string
+}
+
+export interface Laboratory {
+  id: number
+  name: string
+  code: string
+  location?: string
+  capacity: number
+  manager?: string
+  description?: string
+  status: string
+  created_at: string
+  updated_at?: string
+}
+
+export interface Device {
+  id: number
+  name: string
+  code: string
+  type?: string
+  model?: string
+  brand?: string
+  serial_number?: string
+  purchase_date?: string
+  price?: number
+  status: string
+  location?: string
+  description?: string
+  maintenance_cycle: number
+  last_maintenance?: string
+  laboratory_id?: number
+  user_id?: number
+  created_at: string
+  updated_at?: string
+  laboratory?: Laboratory
+  user?: User
+}
+
+export interface Reservation {
+  id: number
+  title: string
+  purpose?: string
+  start_time: string
+  end_time: string
+  status: string
+  remarks?: string
+  user_id: number
+  laboratory_id?: number
+  device_id?: number
+  created_at: string
+  updated_at?: string
+  user?: User
+  laboratory?: Laboratory
+  device?: Device
+}
+
+export interface Experiment {
+  id: number
+  title: string
+  content?: string
+  purpose?: string
+  hypothesis?: string
+  procedure?: string
+  result?: string
+  conclusion?: string
+  status: string
+  start_date?: string
+  end_date?: string
+  user_id: number
+  laboratory_id?: number
+  created_at: string
+  updated_at?: string
+  user?: User
+  laboratory?: Laboratory
+}
+
+export interface Attendance {
+  id: number
+  check_in_time: string
+  check_out_time?: string
+  duration?: number
+  date: string
+  user_id: number
+  created_at: string
+  updated_at?: string
+  user?: User
+}
+
+export interface Maintenance {
+  id: number
+  title: string
+  description?: string
+  type: string
+  status: string
+  scheduled_date?: string
+  completed_date?: string
+  cost?: number
+  remarks?: string
+  device_id: number
+  created_at: string
+  updated_at?: string
+  device?: Device
+}
+
+export interface Notification {
+  id: number
+  title: string
+  content?: string
+  type: string
+  is_read: boolean
+  user_id?: number
+  created_at: string
+}
+
+export interface DashboardStats {
+  total_users: number
+  total_laboratories: number
+  total_devices: number
+  total_experiments: number
+  today_attendances: number
+  pending_reservations: number
+  active_devices: number
+  maintenance_devices: number
+}
+
+export interface Token {
+  access_token: string
+  token_type: string
+  user: User
+}
+
+export interface LoginForm {
+  username: string
+  password: string
+}
+
+export interface LabProfile {
+  id: number
+  name: string
+  name_en?: string
+  code: string
+  logo_url?: string
+  location?: string
+  building?: string
+  room?: string
+  established_year?: number
+  director?: string
+  director_title?: string
+  contact_email?: string
+  contact_phone?: string
+  introduction?: string
+  mission?: string
+  vision?: string
+  history?: string
+  facilities?: string
+  achievements_overview?: string
+  is_active: boolean
+  sort_order: number
+  created_at: string
+  updated_at?: string
+  teachers?: Teacher[]
+  research_directions?: ResearchDirection[]
+  achievements?: ResearchAchievement[]
+  members?: LabMember[]
+  team_activities?: TeamActivity[]
+}
+
+export interface Teacher {
+  id: number
+  name: string
+  name_en?: string
+  avatar_url?: string
+  title?: string
+  position?: string
+  email?: string
+  phone?: string
+  office?: string
+  research_interests?: string
+  education?: string
+  experience?: string
+  publications?: string
+  projects?: string
+  honors?: string
+  personal_website?: string
+  lab_profile_id?: number
+  sort_order: number
+  is_active: boolean
+  created_at: string
+  updated_at?: string
+}
+
+export interface ResearchDirection {
+  id: number
+  name: string
+  name_en?: string
+  description?: string
+  icon?: string
+  key_technologies?: string
+  applications?: string
+  lab_profile_id?: number
+  sort_order: number
+  is_active: boolean
+  created_at: string
+  updated_at?: string
+}
+
+export interface ResearchAchievement {
+  id: number
+  title: string
+  type: string
+  authors?: string
+  publication?: string
+  publication_date?: string
+  journal?: string
+  volume?: string
+  issue?: string
+  pages?: string
+  doi?: string
+  patent_number?: string
+  project_number?: string
+  funding_amount?: number
+  funding_source?: string
+  abstract?: string
+  keywords?: string
+  link_url?: string
+  image_url?: string
+  lab_profile_id?: number
+  sort_order: number
+  is_active: boolean
+  created_at: string
+  updated_at?: string
+}
+
+export interface LabMember {
+  id: number
+  user_id?: number
+  name: string
+  student_id?: string
+  avatar_url?: string
+  degree?: string
+  grade?: string
+  major?: string
+  advisor?: string
+  research_topic?: string
+  email?: string
+  phone?: string
+  enrollment_date?: string
+  graduation_date?: string
+  status: string
+  lab_profile_id?: number
+  sort_order: number
+  created_at: string
+  updated_at?: string
+}
+
+export interface TeamActivity {
+  id: number
+  title: string
+  description?: string
+  activity_date?: string
+  location?: string
+  participants?: string
+  image_urls?: string
+  lab_profile_id?: number
+  sort_order: number
+  is_active: boolean
+  created_at: string
+  updated_at?: string
+}
+
+export interface Server {
+  id: number
+  name: string
+  code: string
+  hostname?: string
+  ip_address?: string
+  ssh_port: number
+  ssh_user?: string
+  ssh_password?: string
+  ssh_key_path?: string
+  location?: string
+  rack?: string
+  model?: string
+  brand?: string
+  purchase_date?: string
+  warranty_expiry?: string
+  description?: string
+  status: string
+  is_monitored: boolean
+  last_checked_at?: string
+  created_at: string
+  updated_at?: string
+  resources?: ServerResource
+}
+
+export interface ServerResource {
+  id: number
+  server_id: number
+  total_cpu_cores: number
+  used_cpu_cores: number
+  total_cpu_sockets: number
+  cpu_model?: string
+  cpu_frequency?: string
+  total_memory_gb: number
+  used_memory_gb: number
+  total_storage_tb: number
+  used_storage_tb: number
+  storage_type?: string
+  total_gpus: number
+  used_gpus: number
+  gpu_model?: string
+  gpu_memory_gb: number
+  network_bandwidth_gbps: number
+  power_consumption_watts?: number
+  cpu_usage_percent: number
+  memory_usage_percent: number
+  gpu_usage_percent: number
+  disk_usage_percent: number
+  uptime_seconds: number
+  load_average?: string
+  last_updated?: string
+  created_at: string
+  updated_at?: string
+}
+
+export interface ComputeTask {
+  id: number
+  name: string
+  task_id?: string
+  description?: string
+  user_id: number
+  server_id?: number
+  priority: number
+  required_cpu_cores: number
+  required_memory_gb: number
+  required_gpus: number
+  required_storage_gpu_memory_gb: number
+  estimated_duration_hours?: number
+  workspace_path?: string
+  script_path?: string
+  command?: string
+  environment?: string
+  container_image?: string
+  output_path?: string
+  log_path?: string
+  status: string
+  progress: number
+  queue_position?: number
+  pid?: number
+  submit_time?: string
+  start_time?: string
+  end_time?: string
+  actual_duration_seconds?: number
+  exit_code?: number
+  error_message?: string
+  result_summary?: string
+  allocated_cpu_cores: number
+  allocated_memory_gb: number
+  allocated_gpus: number
+  peak_cpu_usage_percent?: number
+  peak_memory_usage_gb?: number
+  gpu_usage?: string
+  is_public: boolean
+  parent_task_id?: number
+  created_at: string
+  updated_at?: string
+  user?: User
+  server?: Server
+}
+
+export interface UsageRecord {
+  id: number
+  server_id: number
+  user_id?: number
+  task_id?: number
+  record_date: string
+  cpu_usage_hours: number
+  gpu_usage_hours: number
+  memory_usage_gb_hours: number
+  storage_usage_tb_hours: number
+  network_upload_gb: number
+  network_download_gb: number
+  peak_cpu_percent?: number
+  peak_memory_percent?: number
+  peak_gpu_percent?: number
+  cost_estimate?: number
+  created_at: string
+  updated_at?: string
+  server?: Server
+  user?: User
+  task?: ComputeTask
+}
+
+export interface UsageStats {
+  total_cpu_hours: number
+  total_gpu_hours: number
+  total_memory_gb_hours: number
+  total_storage_tb_hours: number
+  total_upload_gb: number
+  total_download_gb: number
+  total_records: number
+  avg_cpu_percent: number
+  avg_memory_percent: number
+  avg_gpu_percent: number
+}
