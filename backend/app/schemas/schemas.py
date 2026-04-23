@@ -64,6 +64,11 @@ class UserUpdate(BaseModel):
     grade: Optional[str] = None
     advisor: Optional[str] = None
     is_active: Optional[bool] = None
+    password: Optional[str] = None
+
+class PasswordChange(BaseModel):
+    old_password: str
+    new_password: str
 
 class UserLogin(BaseModel):
     username: str

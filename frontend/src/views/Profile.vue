@@ -149,7 +149,7 @@ import {
   User, Message, Phone, Document, Reading, Calendar, UserFilled
 } from '@element-plus/icons-vue'
 import { useUserStore } from '../stores'
-import { userApi } from '../api'
+import { userApi, authApi } from '../api'
 
 const userStore = useUserStore()
 
@@ -261,7 +261,7 @@ const handleChangePassword = async () => {
     if (valid) {
       passwordLoading.value = true
       try {
-        await userApi.updateUser(userStore.userInfo!.id, { password: passwordForm.newPassword })
+        await authApi.changePassword(passwordForm.oldPassword, passwordForm.newPassword)
         ElMessage.success('密码修改成功')
         passwordForm.oldPassword = ''
         passwordForm.newPassword = ''

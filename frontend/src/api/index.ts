@@ -48,7 +48,13 @@ export const authApi = {
     api.get<User>('/auth/me'),
   
   register: (data: any) => 
-    api.post<User>('/auth/register', data)
+    api.post<User>('/auth/register', data),
+  
+  changePassword: (oldPassword: string, newPassword: string) =>
+    api.put('/auth/me/change-password', {
+      old_password: oldPassword,
+      new_password: newPassword
+    })
 }
 
 export const userApi = {

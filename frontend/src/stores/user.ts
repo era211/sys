@@ -29,6 +29,11 @@ export const useUserStore = defineStore('user', () => {
     return response.data
   }
 
+  const register = async (userData: any) => {
+    const response = await authApi.register(userData)
+    return response.data
+  }
+
   const logout = () => {
     token.value = null
     userInfo.value = null
@@ -69,6 +74,7 @@ export const useUserStore = defineStore('user', () => {
     setToken,
     setUser,
     login,
+    register,
     logout,
     fetchUserInfo,
     initFromStorage

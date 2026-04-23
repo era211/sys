@@ -83,6 +83,12 @@ def update_user(
         raise HTTPException(status_code=404, detail="用户不存在")
     
     update_data = user_data.dict(exclude_unset=True)
+    
+    if "password" in update_data and update_data["password"]:
+        if len(update_data["password"]) < 6:
+            raise HTTPException(status_code=400, detail="密码长度不能少于6位")
+        update_data["password"] = get_password_hash(update_data["password"])
+    
     for key, value in update_data.items():
         setattr(user, key, value)
     
