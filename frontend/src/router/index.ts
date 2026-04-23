@@ -21,6 +21,12 @@ const routes: RouteRecordRaw[] = [
         meta: { title: '仪表板' }
       },
       {
+        path: 'lab-intro',
+        name: 'LabIntro',
+        component: () => import('../views/lab-intro/LabIntro.vue'),
+        meta: { title: '实验室介绍' }
+      },
+      {
         path: 'users',
         name: 'Users',
         component: () => import('../views/users/UserList.vue'),
@@ -37,6 +43,24 @@ const routes: RouteRecordRaw[] = [
         name: 'Devices',
         component: () => import('../views/devices/DeviceList.vue'),
         meta: { title: '设备管理' }
+      },
+      {
+        path: 'servers',
+        name: 'Servers',
+        component: () => import('../views/server-compute/ServerList.vue'),
+        meta: { title: '服务器管理' }
+      },
+      {
+        path: 'tasks',
+        name: 'Tasks',
+        component: () => import('../views/server-compute/TaskList.vue'),
+        meta: { title: '计算任务' }
+      },
+      {
+        path: 'usage-records',
+        name: 'UsageRecords',
+        component: () => import('../views/server-compute/UsageRecords.vue'),
+        meta: { title: '使用记录' }
       },
       {
         path: 'reservations',

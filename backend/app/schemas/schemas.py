@@ -333,3 +333,515 @@ class DashboardStats(BaseModel):
     pending_reservations: int
     active_devices: int
     maintenance_devices: int
+
+class AchievementType(str, Enum):
+    PAPER = "paper"
+    PATENT = "patent"
+    PROJECT = "project"
+    AWARD = "award"
+    SOFTWARE = "software"
+    OTHER = "other"
+
+class TaskStatus(str, Enum):
+    PENDING = "pending"
+    QUEUED = "queued"
+    RUNNING = "running"
+    COMPLETED = "completed"
+    FAILED = "failed"
+    CANCELLED = "cancelled"
+    PAUSED = "paused"
+
+class ServerStatus(str, Enum):
+    AVAILABLE = "available"
+    BUSY = "busy"
+    MAINTENANCE = "maintenance"
+    OFFLINE = "offline"
+    ERROR = "error"
+
+class LabProfileBase(BaseModel):
+    name: str
+    name_en: Optional[str] = None
+    code: str
+    logo_url: Optional[str] = None
+    location: Optional[str] = None
+    building: Optional[str] = None
+    room: Optional[str] = None
+    established_year: Optional[int] = None
+    director: Optional[str] = None
+    director_title: Optional[str] = None
+    contact_email: Optional[str] = None
+    contact_phone: Optional[str] = None
+    introduction: Optional[str] = None
+    mission: Optional[str] = None
+    vision: Optional[str] = None
+    history: Optional[str] = None
+    facilities: Optional[str] = None
+    achievements_overview: Optional[str] = None
+    is_active: bool = True
+    sort_order: int = 0
+
+class LabProfileCreate(LabProfileBase):
+    pass
+
+class LabProfileUpdate(BaseModel):
+    name: Optional[str] = None
+    name_en: Optional[str] = None
+    code: Optional[str] = None
+    logo_url: Optional[str] = None
+    location: Optional[str] = None
+    building: Optional[str] = None
+    room: Optional[str] = None
+    established_year: Optional[int] = None
+    director: Optional[str] = None
+    director_title: Optional[str] = None
+    contact_email: Optional[str] = None
+    contact_phone: Optional[str] = None
+    introduction: Optional[str] = None
+    mission: Optional[str] = None
+    vision: Optional[str] = None
+    history: Optional[str] = None
+    facilities: Optional[str] = None
+    achievements_overview: Optional[str] = None
+    is_active: Optional[bool] = None
+    sort_order: Optional[int] = None
+
+class LabProfile(LabProfileBase):
+    id: int
+    created_at: datetime
+    updated_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+class TeacherBase(BaseModel):
+    name: str
+    name_en: Optional[str] = None
+    avatar_url: Optional[str] = None
+    title: Optional[str] = None
+    position: Optional[str] = None
+    email: Optional[str] = None
+    phone: Optional[str] = None
+    office: Optional[str] = None
+    research_interests: Optional[str] = None
+    education: Optional[str] = None
+    experience: Optional[str] = None
+    publications: Optional[str] = None
+    projects: Optional[str] = None
+    honors: Optional[str] = None
+    personal_website: Optional[str] = None
+    lab_profile_id: Optional[int] = None
+    sort_order: int = 0
+    is_active: bool = True
+
+class TeacherCreate(TeacherBase):
+    pass
+
+class TeacherUpdate(BaseModel):
+    name: Optional[str] = None
+    name_en: Optional[str] = None
+    avatar_url: Optional[str] = None
+    title: Optional[str] = None
+    position: Optional[str] = None
+    email: Optional[str] = None
+    phone: Optional[str] = None
+    office: Optional[str] = None
+    research_interests: Optional[str] = None
+    education: Optional[str] = None
+    experience: Optional[str] = None
+    publications: Optional[str] = None
+    projects: Optional[str] = None
+    honors: Optional[str] = None
+    personal_website: Optional[str] = None
+    lab_profile_id: Optional[int] = None
+    sort_order: Optional[int] = None
+    is_active: Optional[bool] = None
+
+class Teacher(TeacherBase):
+    id: int
+    created_at: datetime
+    updated_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+class ResearchDirectionBase(BaseModel):
+    name: str
+    name_en: Optional[str] = None
+    description: Optional[str] = None
+    icon: Optional[str] = None
+    key_technologies: Optional[str] = None
+    applications: Optional[str] = None
+    lab_profile_id: Optional[int] = None
+    sort_order: int = 0
+    is_active: bool = True
+
+class ResearchDirectionCreate(ResearchDirectionBase):
+    pass
+
+class ResearchDirectionUpdate(BaseModel):
+    name: Optional[str] = None
+    name_en: Optional[str] = None
+    description: Optional[str] = None
+    icon: Optional[str] = None
+    key_technologies: Optional[str] = None
+    applications: Optional[str] = None
+    lab_profile_id: Optional[int] = None
+    sort_order: Optional[int] = None
+    is_active: Optional[bool] = None
+
+class ResearchDirection(ResearchDirectionBase):
+    id: int
+    created_at: datetime
+    updated_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+class ResearchAchievementBase(BaseModel):
+    title: str
+    type: str = "paper"
+    authors: Optional[str] = None
+    publication: Optional[str] = None
+    publication_date: Optional[date] = None
+    journal: Optional[str] = None
+    volume: Optional[str] = None
+    issue: Optional[str] = None
+    pages: Optional[str] = None
+    doi: Optional[str] = None
+    patent_number: Optional[str] = None
+    project_number: Optional[str] = None
+    funding_amount: Optional[float] = None
+    funding_source: Optional[str] = None
+    abstract: Optional[str] = None
+    keywords: Optional[str] = None
+    link_url: Optional[str] = None
+    image_url: Optional[str] = None
+    lab_profile_id: Optional[int] = None
+    sort_order: int = 0
+    is_active: bool = True
+
+class ResearchAchievementCreate(ResearchAchievementBase):
+    pass
+
+class ResearchAchievementUpdate(BaseModel):
+    title: Optional[str] = None
+    type: Optional[str] = None
+    authors: Optional[str] = None
+    publication: Optional[str] = None
+    publication_date: Optional[date] = None
+    journal: Optional[str] = None
+    volume: Optional[str] = None
+    issue: Optional[str] = None
+    pages: Optional[str] = None
+    doi: Optional[str] = None
+    patent_number: Optional[str] = None
+    project_number: Optional[str] = None
+    funding_amount: Optional[float] = None
+    funding_source: Optional[str] = None
+    abstract: Optional[str] = None
+    keywords: Optional[str] = None
+    link_url: Optional[str] = None
+    image_url: Optional[str] = None
+    lab_profile_id: Optional[int] = None
+    sort_order: Optional[int] = None
+    is_active: Optional[bool] = None
+
+class ResearchAchievement(ResearchAchievementBase):
+    id: int
+    created_at: datetime
+    updated_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+class LabMemberBase(BaseModel):
+    user_id: Optional[int] = None
+    name: str
+    student_id: Optional[str] = None
+    avatar_url: Optional[str] = None
+    degree: Optional[str] = None
+    grade: Optional[str] = None
+    major: Optional[str] = None
+    advisor: Optional[str] = None
+    research_topic: Optional[str] = None
+    email: Optional[str] = None
+    phone: Optional[str] = None
+    enrollment_date: Optional[date] = None
+    graduation_date: Optional[date] = None
+    status: str = "active"
+    lab_profile_id: Optional[int] = None
+    sort_order: int = 0
+
+class LabMemberCreate(LabMemberBase):
+    pass
+
+class LabMemberUpdate(BaseModel):
+    user_id: Optional[int] = None
+    name: Optional[str] = None
+    student_id: Optional[str] = None
+    avatar_url: Optional[str] = None
+    degree: Optional[str] = None
+    grade: Optional[str] = None
+    major: Optional[str] = None
+    advisor: Optional[str] = None
+    research_topic: Optional[str] = None
+    email: Optional[str] = None
+    phone: Optional[str] = None
+    enrollment_date: Optional[date] = None
+    graduation_date: Optional[date] = None
+    status: Optional[str] = None
+    lab_profile_id: Optional[int] = None
+    sort_order: Optional[int] = None
+
+class LabMember(LabMemberBase):
+    id: int
+    created_at: datetime
+    updated_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+class TeamActivityBase(BaseModel):
+    title: str
+    description: Optional[str] = None
+    activity_date: Optional[date] = None
+    location: Optional[str] = None
+    participants: Optional[str] = None
+    image_urls: Optional[str] = None
+    lab_profile_id: Optional[int] = None
+    sort_order: int = 0
+    is_active: bool = True
+
+class TeamActivityCreate(TeamActivityBase):
+    pass
+
+class TeamActivityUpdate(BaseModel):
+    title: Optional[str] = None
+    description: Optional[str] = None
+    activity_date: Optional[date] = None
+    location: Optional[str] = None
+    participants: Optional[str] = None
+    image_urls: Optional[str] = None
+    lab_profile_id: Optional[int] = None
+    sort_order: Optional[int] = None
+    is_active: Optional[bool] = None
+
+class TeamActivity(TeamActivityBase):
+    id: int
+    created_at: datetime
+    updated_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+class ServerBase(BaseModel):
+    name: str
+    code: str
+    hostname: Optional[str] = None
+    ip_address: Optional[str] = None
+    ssh_port: int = 22
+    ssh_user: Optional[str] = None
+    ssh_password: Optional[str] = None
+    ssh_key_path: Optional[str] = None
+    location: Optional[str] = None
+    rack: Optional[str] = None
+    model: Optional[str] = None
+    brand: Optional[str] = None
+    purchase_date: Optional[date] = None
+    warranty_expiry: Optional[date] = None
+    description: Optional[str] = None
+    status: str = "available"
+    is_monitored: bool = True
+
+class ServerCreate(ServerBase):
+    pass
+
+class ServerUpdate(BaseModel):
+    name: Optional[str] = None
+    code: Optional[str] = None
+    hostname: Optional[str] = None
+    ip_address: Optional[str] = None
+    ssh_port: Optional[int] = None
+    ssh_user: Optional[str] = None
+    ssh_password: Optional[str] = None
+    ssh_key_path: Optional[str] = None
+    location: Optional[str] = None
+    rack: Optional[str] = None
+    model: Optional[str] = None
+    brand: Optional[str] = None
+    purchase_date: Optional[date] = None
+    warranty_expiry: Optional[date] = None
+    description: Optional[str] = None
+    status: Optional[str] = None
+    is_monitored: Optional[bool] = None
+
+class Server(ServerBase):
+    id: int
+    last_checked_at: Optional[datetime] = None
+    created_at: datetime
+    updated_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+class ServerResourceBase(BaseModel):
+    server_id: int
+    total_cpu_cores: int = 0
+    used_cpu_cores: int = 0
+    total_cpu_sockets: int = 1
+    cpu_model: Optional[str] = None
+    cpu_frequency: Optional[str] = None
+    total_memory_gb: float = 0.0
+    used_memory_gb: float = 0.0
+    total_storage_tb: float = 0.0
+    used_storage_tb: float = 0.0
+    storage_type: Optional[str] = None
+    total_gpus: int = 0
+    used_gpus: int = 0
+    gpu_model: Optional[str] = None
+    gpu_memory_gb: float = 0.0
+    network_bandwidth_gbps: float = 1.0
+    power_consumption_watts: Optional[int] = None
+    cpu_usage_percent: float = 0.0
+    memory_usage_percent: float = 0.0
+    gpu_usage_percent: float = 0.0
+    disk_usage_percent: float = 0.0
+    uptime_seconds: int = 0
+    load_average: Optional[str] = None
+
+class ServerResourceCreate(ServerResourceBase):
+    pass
+
+class ServerResourceUpdate(BaseModel):
+    total_cpu_cores: Optional[int] = None
+    used_cpu_cores: Optional[int] = None
+    total_cpu_sockets: Optional[int] = None
+    cpu_model: Optional[str] = None
+    cpu_frequency: Optional[str] = None
+    total_memory_gb: Optional[float] = None
+    used_memory_gb: Optional[float] = None
+    total_storage_tb: Optional[float] = None
+    used_storage_tb: Optional[float] = None
+    storage_type: Optional[str] = None
+    total_gpus: Optional[int] = None
+    used_gpus: Optional[int] = None
+    gpu_model: Optional[str] = None
+    gpu_memory_gb: Optional[float] = None
+    network_bandwidth_gbps: Optional[float] = None
+    power_consumption_watts: Optional[int] = None
+    cpu_usage_percent: Optional[float] = None
+    memory_usage_percent: Optional[float] = None
+    gpu_usage_percent: Optional[float] = None
+    disk_usage_percent: Optional[float] = None
+    uptime_seconds: Optional[int] = None
+    load_average: Optional[str] = None
+
+class ServerResource(ServerResourceBase):
+    id: int
+    last_updated: Optional[datetime] = None
+    created_at: datetime
+    updated_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+class ComputeTaskBase(BaseModel):
+    name: str
+    task_id: Optional[str] = None
+    description: Optional[str] = None
+    priority: int = 5
+    required_cpu_cores: int = 1
+    required_memory_gb: float = 1.0
+    required_gpus: int = 0
+    required_storage_gpu_memory_gb: float = 0.0
+    estimated_duration_hours: Optional[float] = None
+    workspace_path: Optional[str] = None
+    script_path: Optional[str] = None
+    command: Optional[str] = None
+    environment: Optional[str] = None
+    container_image: Optional[str] = None
+    output_path: Optional[str] = None
+    log_path: Optional[str] = None
+    is_public: bool = False
+    parent_task_id: Optional[int] = None
+
+class ComputeTaskCreate(ComputeTaskBase):
+    pass
+
+class ComputeTaskUpdate(BaseModel):
+    name: Optional[str] = None
+    description: Optional[str] = None
+    priority: Optional[int] = None
+    status: Optional[str] = None
+    progress: Optional[int] = None
+    output_path: Optional[str] = None
+    log_path: Optional[str] = None
+    is_public: Optional[bool] = None
+
+class ComputeTask(ComputeTaskBase):
+    id: int
+    user_id: int
+    server_id: Optional[int] = None
+    status: str = "pending"
+    progress: int = 0
+    queue_position: Optional[int] = None
+    pid: Optional[int] = None
+    submit_time: Optional[datetime] = None
+    start_time: Optional[datetime] = None
+    end_time: Optional[datetime] = None
+    actual_duration_seconds: Optional[int] = None
+    exit_code: Optional[int] = None
+    error_message: Optional[str] = None
+    result_summary: Optional[str] = None
+    allocated_cpu_cores: int = 0
+    allocated_memory_gb: float = 0.0
+    allocated_gpus: int = 0
+    peak_cpu_usage_percent: Optional[float] = None
+    peak_memory_usage_gb: Optional[float] = None
+    gpu_usage: Optional[str] = None
+    created_at: datetime
+    updated_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+class UsageRecordBase(BaseModel):
+    server_id: int
+    user_id: Optional[int] = None
+    task_id: Optional[int] = None
+    record_date: date
+    cpu_usage_hours: float = 0.0
+    gpu_usage_hours: float = 0.0
+    memory_usage_gb_hours: float = 0.0
+    storage_usage_tb_hours: float = 0.0
+    network_upload_gb: float = 0.0
+    network_download_gb: float = 0.0
+    peak_cpu_percent: Optional[float] = None
+    peak_memory_percent: Optional[float] = None
+    peak_gpu_percent: Optional[float] = None
+    cost_estimate: Optional[float] = None
+
+class UsageRecordCreate(UsageRecordBase):
+    pass
+
+class UsageRecord(UsageRecordBase):
+    id: int
+    created_at: datetime
+    updated_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+class LabProfileDetail(LabProfile):
+    teachers: List[Teacher] = []
+    research_directions: List[ResearchDirection] = []
+    achievements: List[ResearchAchievement] = []
+    members: List[LabMember] = []
+    team_activities: List[TeamActivity] = []
+
+class ServerDetail(Server):
+    resources: Optional[ServerResource] = None
+
+class TaskDetail(ComputeTask):
+    user: Optional[User] = None
+    server: Optional[Server] = None

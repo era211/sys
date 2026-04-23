@@ -17,6 +17,11 @@
           <template #title>仪表板</template>
         </el-menu-item>
         
+        <el-menu-item index="/lab-intro">
+          <el-icon><InfoFilled /></el-icon>
+          <template #title>实验室介绍</template>
+        </el-menu-item>
+        
         <el-sub-menu index="management">
           <template #title>
             <el-icon><Management /></el-icon>
@@ -33,6 +38,25 @@
           <el-menu-item v-if="userStore.isAdmin" index="/users">
             <el-icon><User /></el-icon>
             <template #title>用户管理</template>
+          </el-menu-item>
+        </el-sub-menu>
+        
+        <el-sub-menu index="compute">
+          <template #title>
+            <el-icon><DataLine /></el-icon>
+            <span>算力调度</span>
+          </template>
+          <el-menu-item index="/servers">
+            <el-icon><Cpu /></el-icon>
+            <template #title>服务器管理</template>
+          </el-menu-item>
+          <el-menu-item index="/tasks">
+            <el-icon><Document /></el-icon>
+            <template #title>计算任务</template>
+          </el-menu-item>
+          <el-menu-item index="/usage-records">
+            <el-icon><Histogram /></el-icon>
+            <template #title>使用记录</template>
           </el-menu-item>
         </el-sub-menu>
         
@@ -134,7 +158,8 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   Monitor, House, Management, OfficeBuilding, Cpu, User,
   Calendar, Reading, Clock, Tools, Bell, Checked, Close,
-  ArrowDown, Expand, Fold, SwitchButton
+  ArrowDown, Expand, Fold, SwitchButton,
+  InfoFilled, DataLine, Document, Histogram
 } from '@element-plus/icons-vue'
 import { useUserStore, useNotificationStore } from '../stores'
 import { attendanceApi } from '../api'

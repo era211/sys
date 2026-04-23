@@ -1,6 +1,8 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.routers import items, auth, users, laboratories, devices, reservations, experiments, attendances, maintenances, notifications, dashboard
+from app.routers import lab_profiles, teachers, research_directions, research_achievements, lab_members, team_activities
+from app.routers import servers, compute_tasks, usage_records
 from app.database import engine, Base
 from app.models.models import User
 from app.database import SessionLocal
@@ -82,6 +84,17 @@ app.include_router(maintenances.router, prefix="/api/maintenances", tags=["维�
 app.include_router(notifications.router, prefix="/api/notifications", tags=["通知管理"])
 app.include_router(dashboard.router, prefix="/api/dashboard", tags=["仪表板"])
 app.include_router(items.router, prefix="/api", tags=["示例项目"])
+
+app.include_router(lab_profiles.router, prefix="/api/lab-profiles", tags=["实验室简介"])
+app.include_router(teachers.router, prefix="/api/teachers", tags=["教师信息"])
+app.include_router(research_directions.router, prefix="/api/research-directions", tags=["研究方向"])
+app.include_router(research_achievements.router, prefix="/api/research-achievements", tags=["研究成果"])
+app.include_router(lab_members.router, prefix="/api/lab-members", tags=["实验室成员"])
+app.include_router(team_activities.router, prefix="/api/team-activities", tags=["团建活动"])
+
+app.include_router(servers.router, prefix="/api/servers", tags=["服务器管理"])
+app.include_router(compute_tasks.router, prefix="/api/compute-tasks", tags=["计算任务"])
+app.include_router(usage_records.router, prefix="/api/usage-records", tags=["使用记录"])
 
 @app.get("/")
 def read_root():
