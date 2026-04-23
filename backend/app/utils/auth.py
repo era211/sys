@@ -1,8 +1,8 @@
 from datetime import datetime, timedelta
 from typing import Optional
 import hashlib
+import bcrypt
 from jose import JWTError, jwt
-from passlib.context import CryptContext
 from pydantic_settings import BaseSettings
 
 class Settings(BaseSettings):
@@ -12,35 +12,36 @@ class Settings(BaseSettings):
 
 settings = Settings()
 
-pwd_context = CryptContext(
-    schemes=["bcrypt"],
-    deprecated="auto",
-    bcrypt__rounds=12
-)
+BCRYPT_ROUNDS = 12
 
 def _hash_password_sha256(password: str) -> str:
     return hashlib.sha256(password.encode('utf-8')).hexdigest()
 
-def _truncate_password(password: str) -> str:
-    encoded = password.encode('utf-8')
-    if len(encoded) > 72:
-        return encoded[:72].decode('utf-8', errors='ignore')
-    return password
+def _ensure_utf8_bytes(s: str) -> bytes:
+    return s.encode('utf-8')
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
-    sha256_password = _hash_password_sha256(plain_password)
     try:
-        return pwd_context.verify(sha256_password, hashed_password)
+        sha256_password = _hash_password_sha256(plain_password)
+        password_bytes = _ensure_utf8_bytes(sha256_password)
+        hashed_bytes = _ensure_utf8_bytes(hashed_password)
+        return bcrypt.checkpw(password_bytes, hashed_bytes)
     except Exception:
         try:
-            truncated_password = _truncate_password(plain_password)
-            return pwd_context.verify(truncated_password, hashed_password)
+            password_bytes = _ensure_utf8_bytes(plain_password)
+            if len(password_bytes) > 72:
+                password_bytes = password_bytes[:72]
+            hashed_bytes = _ensure_utf8_bytes(hashed_password)
+            return bcrypt.checkpw(password_bytes, hashed_bytes)
         except Exception:
             return False
 
 def get_password_hash(password: str) -> str:
     sha256_password = _hash_password_sha256(password)
-    return pwd_context.hash(sha256_password)
+    password_bytes = _ensure_utf8_bytes(sha256_password)
+    salt = bcrypt.gensalt(rounds=BCRYPT_ROUNDS)
+    hashed = bcrypt.hashpw(password_bytes, salt)
+    return hashed.decode('utf-8')
 
 def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -> str:
     to_encode = data.copy()
