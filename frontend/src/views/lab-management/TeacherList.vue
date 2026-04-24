@@ -534,7 +534,7 @@ const handleSubmit = async () => {
 }
 
 const handleDelete = (row: Teacher) => {
-  ElMessageBox.confirm(`确定要删除教师 "${row.name}" 吗？', '提示', {
+  ElMessageBox.confirm(`确定要删除教师 "${row.name}" 吗？`, '提示', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
     type: 'warning'

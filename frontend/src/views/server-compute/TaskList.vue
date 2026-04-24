@@ -234,9 +234,9 @@
         </el-row>
         <el-form-item label="优先级">
           <el-select v-model="form.priority" style="width: 100%">
-            <el-option :label="'低 (1-3)" :value="1" />
-            <el-option :label="'普通 (4-6)" :value="5" />
-            <el-option :label="'高 (7-9)" :value="8" />
+                <el-option :label="'低 (1-3)'" :value="1" />
+            <el-option :label="'普通 (4-6)'" :value="5" />
+            <el-option :label="'高 (7-9)'" :value="8" />
             <el-option :label="'最高 (10)'" :value="10" />
           </el-select>
         </el-form-item>
