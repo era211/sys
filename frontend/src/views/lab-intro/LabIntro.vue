@@ -171,7 +171,7 @@
               <el-card class="direction-card" shadow="hover">
                 <div class="direction-icon">
                   <el-icon :size="40" v-if="direction.icon">
-                    <component :is="direction.icon" />
+                    <component :is="getIconComponent(direction.icon)" />
                   </el-icon>
                   <el-icon :size="40" v-else>
                     <MagicStick />
@@ -471,7 +471,10 @@ import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import {
   OfficeBuilding, Location, Message, Phone, Document, Aim, Star, Clock, Cpu,
-  MagicStick, User, Collection, Coin, Link, Picture, Calendar, Setting, DataAnalysis
+  MagicStick, User, Collection, Coin, Link, Picture, Calendar, Setting, DataAnalysis,
+  DataLine, Connection, Tools, Monitor, VideoCamera, Microphone, Headset, ChatDotRound,
+  FolderOpened, Box, Wallet, Goods, Sell, ShoppingCart, Platform, DataBoard, TrendCharts,
+  Promotion, Medal, Trophy
 } from '@element-plus/icons-vue'
 import { useUserStore } from '../../stores'
 import {
@@ -501,6 +504,19 @@ const teacherDialogVisible = ref(false)
 const selectedTeacher = ref<Teacher | null>(null)
 
 const achievementTypeOrder = ['paper', 'patent', 'project', 'award', 'software', 'other']
+
+const iconMap: Record<string, any> = {
+  Picture, Document, DataLine, DataAnalysis, TrendCharts, DataBoard,
+  Setting, Tools, Aim, Connection, Monitor, VideoCamera,
+  Microphone, Headset, ChatDotRound, Collection, FolderOpened,
+  Box, Coin, Wallet, Goods, Sell, ShoppingCart,
+  Platform, Location, Calendar, OfficeBuilding,
+  Promotion, Medal, Trophy, Star, MagicStick, User
+}
+
+const getIconComponent = (iconName: string) => {
+  return iconMap[iconName] || MagicStick
+}
 
 const groupedAchievements = computed(() => {
   const groups: Record<string, ResearchAchievement[]> = {}

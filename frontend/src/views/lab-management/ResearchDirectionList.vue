@@ -179,8 +179,8 @@ import {
   Calendar, DataBoard, TrendCharts, OfficeBuilding,
   Wallet, Goods, Sell, ShoppingCart, Platform,
   Refresh, Search, ZoomIn, MagicStick,
-  Lightbulb, Promotion, Medal, Trophy, Star,
-  User, Users, CircleCheck, Warning, WarningFilled
+  Promotion, Medal, Trophy, Star,
+  User, CircleCheck, Warning, WarningFilled
 } from '@element-plus/icons-vue'
 import { researchDirectionApi } from '../../api'
 import type { ResearchDirection } from '../../types'
@@ -213,14 +213,12 @@ const iconOptions = ref([
   { value: 'Location', label: '位置', component: markRaw(Location) },
   { value: 'Calendar', label: '日历', component: markRaw(Calendar) },
   { value: 'OfficeBuilding', label: '建筑', component: markRaw(OfficeBuilding) },
-  { value: 'Lightbulb', label: '灯泡', component: markRaw(Lightbulb) },
   { value: 'Promotion', label: '促销', component: markRaw(Promotion) },
   { value: 'Medal', label: '奖牌', component: markRaw(Medal) },
   { value: 'Trophy', label: '奖杯', component: markRaw(Trophy) },
   { value: 'Star', label: '星星', component: markRaw(Star) },
   { value: 'MagicStick', label: '魔法棒', component: markRaw(MagicStick) },
-  { value: 'User', label: '用户', component: markRaw(User) },
-  { value: 'Users', label: '用户组', component: markRaw(Users) }
+  { value: 'User', label: '用户', component: markRaw(User) }
 ])
 
 const iconMap = ref<Record<string, any>>({
@@ -228,8 +226,8 @@ const iconMap = ref<Record<string, any>>({
   Setting, Tools, Aim, Connection, Monitor, VideoCamera,
   Microphone, Headset, ChatDotRound, Collection, FolderOpened,
   Box, Coin, Wallet, Goods, Sell, ShoppingCart,
-  Platform, Location, Calendar, OfficeBuilding, Lightbulb,
-  Promotion, Medal, Trophy, Star, MagicStick, User, Users
+  Platform, Location, Calendar, OfficeBuilding,
+  Promotion, Medal, Trophy, Star, MagicStick, User
 })
 
 const getIconComponent = (iconName: string) => {

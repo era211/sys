@@ -127,6 +127,7 @@
                   :headers="uploadHeaders"
                   :show-file-list="false"
                   :on-success="handleAvatarSuccess"
+                  :on-error="handleAvatarError"
                   :before-upload="beforeAvatarUpload"
                   accept="image/*"
                 >
@@ -343,7 +344,7 @@ const total = ref(0)
 const editId = ref<number | null>(null)
 const selectedMember = ref<LabMember | null>(null)
 
-const uploadUrl = '/api/upload'
+const uploadUrl = '/api/upload/'
 
 const uploadHeaders = computed(() => {
   const token = localStorage.getItem('token')
@@ -418,6 +419,11 @@ const handleAvatarSuccess: UploadProps['onSuccess'] = (response: any) => {
   } else {
     ElMessage.error('上传失败，请重试')
   }
+}
+
+const handleAvatarError: UploadProps['onError'] = (error: any) => {
+  console.error('照片上传失败:', error)
+  ElMessage.error('上传失败，请检查网络连接或重试')
 }
 
 const beforeAvatarUpload: UploadProps['beforeUpload'] = (rawFile: File) => {
