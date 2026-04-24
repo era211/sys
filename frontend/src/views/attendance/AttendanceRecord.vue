@@ -87,22 +87,42 @@
             <el-divider content-position="center">
               <span class="divider-text">工位管理</span>
             </el-divider>
+            
+            <el-alert 
+              v-if="!currentStatus.bound_workstation"
+              type="warning"
+              :closable="false"
+              show-icon
+              style="margin-bottom: 16px;"
+            >
+              <template #title>
+                <span>您尚未绑定固定工位</span>
+              </template>
+              <template #default>
+                <p>绑定固定工位后，每次签到将自动使用该工位，无需每次选择。</p>
+                <el-button type="primary" size="small" @click="showBindDialog = true" style="margin-top: 8px;">
+                  <el-icon><Connection /></el-icon>
+                  立即绑定工位
+                </el-button>
+              </template>
+            </el-alert>
+            
             <div class="action-buttons">
               <el-button type="primary" link @click="showWorkstationSelect = true">
                 <el-icon><Edit /></el-icon>
-                选择工位
+                选择工位（临时）
               </el-button>
               <el-button 
-                v-if="!currentStatus.bound_workstation" 
-                type="primary" 
+                v-if="currentStatus.bound_workstation" 
+                type="success" 
                 link 
                 @click="showBindDialog = true"
               >
                 <el-icon><Connection /></el-icon>
-                绑定工位
+                更换绑定工位
               </el-button>
               <el-button 
-                v-else 
+                v-if="currentStatus.bound_workstation" 
                 type="warning" 
                 link 
                 @click="handleUnbindWorkstation"

@@ -258,8 +258,17 @@ const handleCheckIn = async () => {
   } catch (error: any) {
     const detail = error.response?.data?.detail
     if (detail === '请选择工位') {
-      ElMessage.warning('您尚未绑定固定工位，请前往考勤管理页面选择工位')
-      router.push('/attendance')
+      ElMessageBox.confirm(
+        '您尚未绑定固定工位。您可以：\n\n• 点击"前往绑定"设置一个固定工位（推荐）\n• 或者稍后在考勤管理页面临时选择工位',
+        '需要选择工位',
+        {
+          confirmButtonText: '前往绑定',
+          cancelButtonText: '稍后再说',
+          type: 'info',
+        }
+      ).then(() => {
+        router.push('/attendance')
+      }).catch(() => {})
     } else {
       ElMessage.error(detail || '签到失败')
     }
