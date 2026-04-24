@@ -670,9 +670,6 @@ const fetchMembers = async () => {
 const fetchTeamActivities = async () => {
   try {
     const params: any = { is_active: true }
-    if (currentProfile.value) {
-      params.lab_profile_id = currentProfile.value.id
-    }
     const response = await teamActivityApi.getTeamActivities(params)
     teamActivities.value = response.data
   } catch {

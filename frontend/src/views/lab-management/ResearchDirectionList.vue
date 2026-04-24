@@ -20,7 +20,10 @@
         <el-table-column prop="name_en" label="英文名" width="250" />
         <el-table-column prop="icon" label="图标" width="100" align="center">
           <template #default="scope">
-            <el-tag size="small">{{ scope.row.icon || '-' }}</el-tag>
+            <el-icon v-if="scope.row.icon" :size="24">
+              <component :is="getIconComponent(scope.row.icon)" />
+            </el-icon>
+            <span v-else class="text-gray-400">-</span>
           </template>
         </el-table-column>
         <el-table-column prop="description" label="描述" min-width="300" show-overflow-tooltip />
@@ -69,8 +72,22 @@
         </el-form-item>
         
         <el-form-item label="图标" prop="icon">
-          <el-input v-model="form.icon" placeholder="请输入图标名称" />
-          <div class="form-tip">Element Plus 图标名称，如：Picture、Document、DataLine 等</div>
+          <el-select v-model="form.icon" placeholder="请选择图标" clearable filterable style="width: 100%">
+            <el-option
+              v-for="option in iconOptions"
+              :key="option.value"
+              :label="option.label"
+              :value="option.value"
+            >
+              <div class="icon-option">
+                <el-icon :size="20" class="mr-2">
+                  <component :is="option.component" />
+                </el-icon>
+                <span>{{ option.label }}</span>
+              </div>
+            </el-option>
+          </el-select>
+          <div class="form-tip">选择一个图标用于研究方向展示</div>
         </el-form-item>
         
         <el-form-item label="描述" prop="description">
@@ -152,11 +169,72 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, onMounted, markRaw } from 'vue'
 import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from 'element-plus'
-import { Plus } from '@element-plus/icons-vue'
+import { 
+  Plus, Picture, Document, DataLine, Connection, 
+  Setting, Tools, DataAnalysis, Monitor, VideoCamera,
+  Microphone, Headset, ChatDotRound, Collection,
+  FolderOpened, Aim, Box, Coin, Location,
+  Calendar, DataBoard, TrendCharts, OfficeBuilding,
+  Wallet, Goods, Sell, ShoppingCart, Platform,
+  Refresh, Search, ZoomIn, MagicStick,
+  Lightbulb, Promotion, Medal, Trophy, Star,
+  User, Users, CircleCheck, Warning, WarningFilled
+} from '@element-plus/icons-vue'
 import { researchDirectionApi } from '../../api'
 import type { ResearchDirection } from '../../types'
+
+const iconOptions = ref([
+  { value: 'Picture', label: '图片', component: markRaw(Picture) },
+  { value: 'Document', label: '文档', component: markRaw(Document) },
+  { value: 'DataLine', label: '数据折线', component: markRaw(DataLine) },
+  { value: 'DataAnalysis', label: '数据分析', component: markRaw(DataAnalysis) },
+  { value: 'TrendCharts', label: '趋势图表', component: markRaw(TrendCharts) },
+  { value: 'DataBoard', label: '数据看板', component: markRaw(DataBoard) },
+  { value: 'Setting', label: '设置', component: markRaw(Setting) },
+  { value: 'Tools', label: '工具', component: markRaw(Tools) },
+  { value: 'Aim', label: '目标', component: markRaw(Aim) },
+  { value: 'Connection', label: '连接', component: markRaw(Connection) },
+  { value: 'Monitor', label: '监控', component: markRaw(Monitor) },
+  { value: 'VideoCamera', label: '摄像头', component: markRaw(VideoCamera) },
+  { value: 'Microphone', label: '麦克风', component: markRaw(Microphone) },
+  { value: 'Headset', label: '耳机', component: markRaw(Headset) },
+  { value: 'ChatDotRound', label: '聊天', component: markRaw(ChatDotRound) },
+  { value: 'Collection', label: '收藏', component: markRaw(Collection) },
+  { value: 'FolderOpened', label: '文件夹', component: markRaw(FolderOpened) },
+  { value: 'Box', label: '盒子', component: markRaw(Box) },
+  { value: 'Coin', label: '金币', component: markRaw(Coin) },
+  { value: 'Wallet', label: '钱包', component: markRaw(Wallet) },
+  { value: 'Goods', label: '商品', component: markRaw(Goods) },
+  { value: 'Sell', label: '销售', component: markRaw(Sell) },
+  { value: 'ShoppingCart', label: '购物车', component: markRaw(ShoppingCart) },
+  { value: 'Platform', label: '平台', component: markRaw(Platform) },
+  { value: 'Location', label: '位置', component: markRaw(Location) },
+  { value: 'Calendar', label: '日历', component: markRaw(Calendar) },
+  { value: 'OfficeBuilding', label: '建筑', component: markRaw(OfficeBuilding) },
+  { value: 'Lightbulb', label: '灯泡', component: markRaw(Lightbulb) },
+  { value: 'Promotion', label: '促销', component: markRaw(Promotion) },
+  { value: 'Medal', label: '奖牌', component: markRaw(Medal) },
+  { value: 'Trophy', label: '奖杯', component: markRaw(Trophy) },
+  { value: 'Star', label: '星星', component: markRaw(Star) },
+  { value: 'MagicStick', label: '魔法棒', component: markRaw(MagicStick) },
+  { value: 'User', label: '用户', component: markRaw(User) },
+  { value: 'Users', label: '用户组', component: markRaw(Users) }
+])
+
+const iconMap = ref<Record<string, any>>({
+  Picture, Document, DataLine, DataAnalysis, TrendCharts, DataBoard,
+  Setting, Tools, Aim, Connection, Monitor, VideoCamera,
+  Microphone, Headset, ChatDotRound, Collection, FolderOpened,
+  Box, Coin, Wallet, Goods, Sell, ShoppingCart,
+  Platform, Location, Calendar, OfficeBuilding, Lightbulb,
+  Promotion, Medal, Trophy, Star, MagicStick, User, Users
+})
+
+const getIconComponent = (iconName: string) => {
+  return iconMap.value[iconName] || MagicStick
+}
 
 const loading = ref(false)
 const submitLoading = ref(false)
@@ -337,5 +415,19 @@ onMounted(() => {
 .tech-tag {
   margin-right: 8px;
   margin-bottom: 4px;
+}
+
+.icon-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.text-gray-400 {
+  color: #909399;
+}
+
+.mr-2 {
+  margin-right: 8px;
 }
 </style>
