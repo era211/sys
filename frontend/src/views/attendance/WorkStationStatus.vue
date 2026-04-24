@@ -222,11 +222,16 @@ const getStatusText = (status: string) => {
 const fetchData = async () => {
   loading.value = true
   try {
+    console.log('开始获取工位数据...')
     const [wsResponse, statusResponse] = await Promise.all([
       workstationApi.getWorkstations(),
       workstationApi.getWorkstationsStatus()
     ])
+    console.log('工位列表响应:', wsResponse)
+    console.log('状态统计响应:', statusResponse)
+    
     workstations.value = wsResponse.data
+    console.log('工位列表数据:', workstations.value)
     
     workstations.value.sort((a, b) => {
       const rowCompare = (a.row || 0) - (b.row || 0)
@@ -235,8 +240,14 @@ const fetchData = async () => {
     })
     
     statusData.value = statusResponse.data
-  } catch (error) {
-    ElMessage.error('获取工位状态失败')
+    console.log('状态统计数据:', statusData.value)
+  } catch (error: any) {
+    console.error('获取工位状态失败:', error)
+    console.error('错误响应:', error.response)
+    console.error('错误消息:', error.message)
+    
+    const errorMsg = error.response?.data?.detail || error.message || '获取工位状态失败'
+    ElMessage.error(errorMsg)
   } finally {
     loading.value = false
   }

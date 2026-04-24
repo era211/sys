@@ -256,19 +256,25 @@ const handleCheckIn = async () => {
     ElMessage.success('签到成功')
     fetchTodayAttendance()
   } catch (error: any) {
+    console.error('签到错误:', error)
     const detail = error.response?.data?.detail
+    
     if (detail === '请选择工位') {
-      ElMessageBox.confirm(
-        '您尚未绑定固定工位。您可以：\n\n• 点击"前往绑定"设置一个固定工位（推荐）\n• 或者稍后在考勤管理页面临时选择工位',
-        '需要选择工位',
-        {
-          confirmButtonText: '前往绑定',
-          cancelButtonText: '稍后再说',
-          type: 'info',
-        }
-      ).then(() => {
+      try {
+        await ElMessageBox.confirm(
+          '您尚未绑定固定工位。\n\n建议：点击"前往绑定"设置一个固定工位，以后签到将自动使用该工位。\n\n或者：您也可以稍后在考勤管理页面临时选择工位。',
+          '需要选择工位',
+          {
+            confirmButtonText: '前往绑定',
+            cancelButtonText: '稍后再说',
+            type: 'info',
+          }
+        )
+        console.log('用户确认前往绑定')
         router.push('/attendance')
-      }).catch(() => {})
+      } catch (e) {
+        console.log('用户取消或关闭对话框')
+      }
     } else {
       ElMessage.error(detail || '签到失败')
     }
