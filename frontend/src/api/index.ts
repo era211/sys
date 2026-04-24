@@ -1,0 +1,415 @@
+import axios from 'axios'
+import type {
+  User, Token, LoginForm, DashboardStats,
+  Laboratory, Device, Reservation, Experiment,
+  Attendance, Maintenance, Notification,
+  LabProfile, Teacher, ResearchDirection, ResearchAchievement,
+  LabMember, TeamActivity, Server, ServerResource, ComputeTask,
+  UsageRecord, UsageStats
+} from '../types'
+
+const api = axios.create({
+  baseURL: '/api',
+  timeout: 30000
+})
+
+api.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem('token')
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`
+    }
+    return config
+  },
+  (error) => {
+    return Promise.reject(error)
+  }
+)
+
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401) {
+      localStorage.removeItem('token')
+      localStorage.removeItem('user')
+      window.location.href = '/login'
+    }
+    return Promise.reject(error)
+  }
+)
+
+export const authApi = {
+  login: (data: LoginForm) => 
+    api.post<Token>('/auth/login', new URLSearchParams({
+      username: data.username,
+      password: data.password
+    }), {
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
+    }),
+  
+  getCurrentUser: () => 
+    api.get<User>('/auth/me'),
+  
+  register: (data: any) => 
+    api.post<User>('/auth/register', data),
+  
+  changePassword: (oldPassword: string, newPassword: string) =>
+    api.put('/auth/me/change-password', {
+      old_password: oldPassword,
+      new_password: newPassword
+    })
+}
+
+export const userApi = {
+  getUsers: (params?: { skip?: number; limit?: number; role?: string; is_active?: boolean }) => 
+    api.get<User[]>('/users/', { params }),
+  
+  getUser: (id: number) => 
+    api.get<User>(`/users/${id}`),
+  
+  createUser: (data: any) => 
+    api.post<User>('/users/', data),
+  
+  updateUser: (id: number, data: any) => 
+    api.put<User>(`/users/${id}`, data),
+  
+  deleteUser: (id: number) => 
+    api.delete(`/users/${id}`)
+}
+
+export const labApi = {
+  getLaboratories: (params?: { skip?: number; limit?: number; status?: string }) => 
+    api.get<Laboratory[]>('/laboratories/', { params }),
+  
+  getLaboratory: (id: number) => 
+    api.get<Laboratory>(`/laboratories/${id}`),
+  
+  createLaboratory: (data: any) => 
+    api.post<Laboratory>('/laboratories/', data),
+  
+  updateLaboratory: (id: number, data: any) => 
+    api.put<Laboratory>(`/laboratories/${id}`, data),
+  
+  deleteLaboratory: (id: number) => 
+    api.delete(`/laboratories/${id}`)
+}
+
+export const deviceApi = {
+  getDevices: (params?: { skip?: number; limit?: number; status?: string; type?: string; laboratory_id?: number }) => 
+    api.get<Device[]>('/devices/', { params }),
+  
+  getDevice: (id: number) => 
+    api.get<Device>(`/devices/${id}`),
+  
+  createDevice: (data: any) => 
+    api.post<Device>('/devices/', data),
+  
+  updateDevice: (id: number, data: any) => 
+    api.put<Device>(`/devices/${id}`, data),
+  
+  deleteDevice: (id: number) => 
+    api.delete(`/devices/${id}`)
+}
+
+export const reservationApi = {
+  getReservations: (params?: { skip?: number; limit?: number; status?: string; user_id?: number; laboratory_id?: number }) => 
+    api.get<Reservation[]>('/reservations/', { params }),
+  
+  getMyReservations: (params?: { skip?: number; limit?: number; status?: string }) => 
+    api.get<Reservation[]>('/reservations/my', { params }),
+  
+  getReservation: (id: number) => 
+    api.get<Reservation>(`/reservations/${id}`),
+  
+  createReservation: (data: any) => 
+    api.post<Reservation>('/reservations/', data),
+  
+  updateReservation: (id: number, data: any) => 
+    api.put<Reservation>(`/reservations/${id}`, data),
+  
+  deleteReservation: (id: number) => 
+    api.delete(`/reservations/${id}`)
+}
+
+export const experimentApi = {
+  getExperiments: (params?: { skip?: number; limit?: number; status?: string; user_id?: number; laboratory_id?: number }) => 
+    api.get<Experiment[]>('/experiments/', { params }),
+  
+  getMyExperiments: (params?: { skip?: number; limit?: number; status?: string }) => 
+    api.get<Experiment[]>('/experiments/my', { params }),
+  
+  getExperiment: (id: number) => 
+    api.get<Experiment>(`/experiments/${id}`),
+  
+  createExperiment: (data: any) => 
+    api.post<Experiment>('/experiments/', data),
+  
+  updateExperiment: (id: number, data: any) => 
+    api.put<Experiment>(`/experiments/${id}`, data),
+  
+  deleteExperiment: (id: number) => 
+    api.delete(`/experiments/${id}`)
+}
+
+export const attendanceApi = {
+  getAttendances: (params?: { skip?: number; limit?: number; user_id?: number; date_from?: string; date_to?: string }) => 
+    api.get<Attendance[]>('/attendances/', { params }),
+  
+  getMyAttendances: (params?: { skip?: number; limit?: number; date_from?: string; date_to?: string }) => 
+    api.get<Attendance[]>('/attendances/my', { params }),
+  
+  getTodayAttendance: () => 
+    api.get<Attendance>('/attendances/today'),
+  
+  checkIn: () => 
+    api.post<Attendance>('/attendances/check-in'),
+  
+  checkOut: () => 
+    api.post<Attendance>('/attendances/check-out'),
+  
+  getAttendance: (id: number) => 
+    api.get<Attendance>(`/attendances/${id}`)
+}
+
+export const maintenanceApi = {
+  getMaintenances: (params?: { skip?: number; limit?: number; status?: string; type?: string; device_id?: number }) => 
+    api.get<Maintenance[]>('/maintenances/', { params }),
+  
+  getMaintenance: (id: number) => 
+    api.get<Maintenance>(`/maintenances/${id}`),
+  
+  createMaintenance: (data: any) => 
+    api.post<Maintenance>('/maintenances/', data),
+  
+  updateMaintenance: (id: number, data: any) => 
+    api.put<Maintenance>(`/maintenances/${id}`, data),
+  
+  deleteMaintenance: (id: number) => 
+    api.delete(`/maintenances/${id}`)
+}
+
+export const notificationApi = {
+  getNotifications: (params?: { skip?: number; limit?: number; is_read?: boolean; type?: string }) => 
+    api.get<Notification[]>('/notifications/', { params }),
+  
+  getUnreadCount: () => 
+    api.get<{ count: number }>('/notifications/unread-count'),
+  
+  getNotification: (id: number) => 
+    api.get<Notification>(`/notifications/${id}`),
+  
+  markAsRead: (id: number) => 
+    api.put<Notification>(`/notifications/${id}/read`),
+  
+  markAllAsRead: () => 
+    api.put('/notifications/read-all'),
+  
+  deleteNotification: (id: number) => 
+    api.delete(`/notifications/${id}`)
+}
+
+export const dashboardApi = {
+  getStats: () => 
+    api.get<DashboardStats>('/dashboard/stats'),
+  
+  getRecentActivities: (limit?: number) => 
+    api.get('/dashboard/recent-activities', { params: { limit } }),
+  
+  getMonthlyStats: () => 
+    api.get('/dashboard/monthly-stats'),
+  
+  getDeviceDistribution: () => 
+    api.get('/dashboard/device-distribution')
+}
+
+export const labProfileApi = {
+  getLabProfiles: (params?: { skip?: number; limit?: number; is_active?: boolean }) => 
+    api.get<LabProfile[]>('/lab-profiles/', { params }),
+  
+  getLabProfile: (id: number) => 
+    api.get<LabProfile>(`/lab-profiles/${id}`),
+  
+  createLabProfile: (data: any) => 
+    api.post<LabProfile>('/lab-profiles/', data),
+  
+  updateLabProfile: (id: number, data: any) => 
+    api.put<LabProfile>(`/lab-profiles/${id}`, data),
+  
+  deleteLabProfile: (id: number) => 
+    api.delete(`/lab-profiles/${id}`)
+}
+
+export const teacherApi = {
+  getTeachers: (params?: { skip?: number; limit?: number; lab_profile_id?: number; is_active?: boolean }) => 
+    api.get<Teacher[]>('/teachers/', { params }),
+  
+  getTeacher: (id: number) => 
+    api.get<Teacher>(`/teachers/${id}`),
+  
+  createTeacher: (data: any) => 
+    api.post<Teacher>('/teachers/', data),
+  
+  updateTeacher: (id: number, data: any) => 
+    api.put<Teacher>(`/teachers/${id}`, data),
+  
+  deleteTeacher: (id: number) => 
+    api.delete(`/teachers/${id}`)
+}
+
+export const researchDirectionApi = {
+  getResearchDirections: (params?: { skip?: number; limit?: number; lab_profile_id?: number; is_active?: boolean }) => 
+    api.get<ResearchDirection[]>('/research-directions/', { params }),
+  
+  getResearchDirection: (id: number) => 
+    api.get<ResearchDirection>(`/research-directions/${id}`),
+  
+  createResearchDirection: (data: any) => 
+    api.post<ResearchDirection>('/research-directions/', data),
+  
+  updateResearchDirection: (id: number, data: any) => 
+    api.put<ResearchDirection>(`/research-directions/${id}`, data),
+  
+  deleteResearchDirection: (id: number) => 
+    api.delete(`/research-directions/${id}`)
+}
+
+export const researchAchievementApi = {
+  getAchievements: (params?: { skip?: number; limit?: number; lab_profile_id?: number; type?: string; is_active?: boolean }) => 
+    api.get<ResearchAchievement[]>('/research-achievements/', { params }),
+  
+  getAchievement: (id: number) => 
+    api.get<ResearchAchievement>(`/research-achievements/${id}`),
+  
+  createAchievement: (data: any) => 
+    api.post<ResearchAchievement>('/research-achievements/', data),
+  
+  updateAchievement: (id: number, data: any) => 
+    api.put<ResearchAchievement>(`/research-achievements/${id}`, data),
+  
+  deleteAchievement: (id: number) => 
+    api.delete(`/research-achievements/${id}`)
+}
+
+export const labMemberApi = {
+  getLabMembers: (params?: { skip?: number; limit?: number; lab_profile_id?: number; status?: string; degree?: string }) => 
+    api.get<LabMember[]>('/lab-members/', { params }),
+  
+  getLabMember: (id: number) => 
+    api.get<LabMember>(`/lab-members/${id}`),
+  
+  createLabMember: (data: any) => 
+    api.post<LabMember>('/lab-members/', data),
+  
+  updateLabMember: (id: number, data: any) => 
+    api.put<LabMember>(`/lab-members/${id}`, data),
+  
+  deleteLabMember: (id: number) => 
+    api.delete(`/lab-members/${id}`)
+}
+
+export const teamActivityApi = {
+  getTeamActivities: (params?: { skip?: number; limit?: number; lab_profile_id?: number; is_active?: boolean }) => 
+    api.get<TeamActivity[]>('/team-activities/', { params }),
+  
+  getTeamActivity: (id: number) => 
+    api.get<TeamActivity>(`/team-activities/${id}`),
+  
+  createTeamActivity: (data: any) => 
+    api.post<TeamActivity>('/team-activities/', data),
+  
+  updateTeamActivity: (id: number, data: any) => 
+    api.put<TeamActivity>(`/team-activities/${id}`, data),
+  
+  deleteTeamActivity: (id: number) => 
+    api.delete(`/team-activities/${id}`)
+}
+
+export const serverApi = {
+  getServers: (params?: { skip?: number; limit?: number; status?: string; is_monitored?: boolean }) => 
+    api.get<Server[]>('/servers/', { params }),
+  
+  getServer: (id: number) => 
+    api.get<Server>(`/servers/${id}`),
+  
+  createServer: (data: any) => 
+    api.post<Server>('/servers/', data),
+  
+  updateServer: (id: number, data: any) => 
+    api.put<Server>(`/servers/${id}`, data),
+  
+  deleteServer: (id: number) => 
+    api.delete(`/servers/${id}`),
+  
+  getServerResources: (id: number) => 
+    api.get<ServerResource>(`/servers/${id}/resources`),
+  
+  updateServerResources: (id: number, data: any) => 
+    api.put<ServerResource>(`/servers/${id}/resources`, data)
+}
+
+export const computeTaskApi = {
+  getTasks: (params?: { skip?: number; limit?: number; status?: string; server_id?: number; user_id?: number }) => 
+    api.get<ComputeTask[]>('/compute-tasks/', { params }),
+  
+  getMyTasks: (params?: { skip?: number; limit?: number; status?: string }) => 
+    api.get<ComputeTask[]>('/compute-tasks/my', { params }),
+  
+  getTask: (id: number) => 
+    api.get<ComputeTask>(`/compute-tasks/${id}`),
+  
+  createTask: (data: any) => 
+    api.post<ComputeTask>('/compute-tasks/', data),
+  
+  submitTask: (data: any) => 
+    api.post<ComputeTask>('/compute-tasks/submit', data),
+  
+  updateTask: (id: number, data: any) => 
+    api.put<ComputeTask>(`/compute-tasks/${id}`, data),
+  
+  cancelTask: (id: number) => 
+    api.post(`/compute-tasks/${id}/cancel`),
+  
+  pauseTask: (id: number) => 
+    api.post(`/compute-tasks/${id}/pause`),
+  
+  resumeTask: (id: number) => 
+    api.post(`/compute-tasks/${id}/resume`),
+  
+  deleteTask: (id: number) => 
+    api.delete(`/compute-tasks/${id}`)
+}
+
+export const usageRecordApi = {
+  getUsageRecords: (params?: { 
+    skip?: number; 
+    limit?: number; 
+    server_id?: number; 
+    user_id?: number; 
+    task_id?: number;
+    date_from?: string;
+    date_to?: string;
+  }) => 
+    api.get<UsageRecord[]>('/usage-records/', { params }),
+  
+  getMyUsageRecords: (params?: { 
+    skip?: number; 
+    limit?: number; 
+    server_id?: number;
+    date_from?: string;
+    date_to?: string;
+  }) => 
+    api.get<UsageRecord[]>('/usage-records/my', { params }),
+  
+  getUsageRecord: (id: number) => 
+    api.get<UsageRecord>(`/usage-records/${id}`),
+  
+  getUsageStats: (params?: { 
+    server_id?: number; 
+    user_id?: number;
+    date_from?: string;
+    date_to?: string;
+  }) => 
+    api.get<UsageStats>('/usage-records/stats/summary', { params })
+}
+
+export default api
