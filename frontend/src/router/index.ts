@@ -148,7 +148,7 @@ router.beforeEach(async (to, from, next) => {
   
   document.title = to.meta.title ? `${to.meta.title} - 研究生实验室管理系统` : '研究生实验室管理系统'
   
-  if (!userStore.isLoggedIn && userStore.token) {
+  if (userStore.token && !userStore.userInfo) {
     userStore.initFromStorage()
   }
   

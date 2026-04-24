@@ -596,7 +596,18 @@ const showTeacherDetail = (teacher: Teacher) => {
 }
 
 const handleManage = () => {
-  ElMessage.info('管理功能开发中...')
+  const routeMap: Record<string, string> = {
+    overview: '/lab-profiles',
+    teachers: '/teachers-manage',
+    directions: '/research-directions-manage',
+    achievements: '/research-achievements-manage',
+    members: '/lab-members-manage',
+    activities: '/team-activities-manage'
+  }
+  const targetRoute = routeMap[activeTab.value]
+  if (targetRoute) {
+    router.push(targetRoute)
+  }
 }
 
 const fetchLabProfile = async () => {
