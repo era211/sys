@@ -197,16 +197,16 @@
       <el-tab-pane label="研究成果" name="achievements">
         <div class="achievements-section">
           <template v-if="achievements.length > 0">
-            <div v-for="(groupedAchievements, type) in groupedAchievements" :key="type" class="achievement-type-section">
+            <div v-for="(items, type) in groupedAchievements" :key="type" class="achievement-type-section">
               <el-divider>
                 <el-tag :type="getAchievementType(type)" size="large">
-                  {{ getAchievementTypeName(type) }} ({{ groupedAchievements.length }})
+                  {{ getAchievementTypeName(type) }} ({{ items.length }})
                 </el-tag>
               </el-divider>
               
               <el-timeline>
                 <el-timeline-item
-                  v-for="achievement in groupedAchievements"
+                  v-for="achievement in items"
                   :key="achievement.id"
                   :type="getAchievementType(achievement.type)"
                   :timestamp="formatDate(achievement.publication_date)"

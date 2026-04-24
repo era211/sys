@@ -150,10 +150,18 @@ router.beforeEach(async (to, from, next) => {
   
   if (userStore.token && !userStore.userInfo) {
     userStore.initFromStorage()
+    if (!userStore.userInfo) {
+      await userStore.fetchUserInfo()
+    }
   }
   
   if (to.meta.requiresAuth !== false && !userStore.isLoggedIn) {
     next({ name: 'Login', query: { redirect: to.fullPath } })
+    return
+  }
+  
+  if (to.name === 'Login' && userStore.isLoggedIn) {
+    next({ name: 'Dashboard' })
     return
   }
   
