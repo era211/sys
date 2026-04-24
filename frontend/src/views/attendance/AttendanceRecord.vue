@@ -307,6 +307,11 @@
         >
           <div class="ws-code">{{ ws.code }}</div>
           <div class="ws-name">{{ ws.name }}</div>
+          <div class="ws-status">
+            <el-tag :type="ws.status === 'available' ? 'success' : 'info'" size="small">
+              {{ ws.status === 'available' ? '空闲' : ws.status === 'occupied' ? '使用中' : '维护中' }}
+            </el-tag>
+          </div>
           <div class="ws-bound" v-if="ws.bound_user">
             <el-tag type="warning" size="small">
               已绑定: {{ ws.bound_user.name }}
@@ -381,11 +386,11 @@ const filteredWorkstations = computed(() => {
 
 const filteredBindWorkstations = computed(() => {
   if (!bindWorkstationSearch.value) {
-    return allWorkstations.value.filter(ws => ws.is_active)
+    return allWorkstations.value.filter(ws => ws.is_active && ws.status !== 'maintenance')
   }
   const search = bindWorkstationSearch.value.toLowerCase()
   return allWorkstations.value.filter(ws => 
-    ws.is_active && (
+    ws.is_active && ws.status !== 'maintenance' && (
       ws.code.toLowerCase().includes(search) || 
       ws.name.toLowerCase().includes(search)
     )
@@ -549,6 +554,7 @@ const selectWorkstation = (ws: WorkStation) => {
 
 const selectBindWorkstation = (ws: WorkStation) => {
   if (ws.bound_user && ws.bound_user.id !== userStore.userInfo?.id) return
+  if (ws.status === 'maintenance') return
   bindWorkstationId.value = ws.id
 }
 

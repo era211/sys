@@ -5,11 +5,39 @@ from app.routers import items, auth, users, laboratories, devices, reservations,
 from app.routers import lab_profiles, teachers, research_directions, research_achievements, lab_members, team_activities
 from app.routers import servers, compute_tasks, usage_records, uploads, workstations
 from app.database import engine, Base
-from app.models.models import User
+from app.models.models import User, WorkStation
 from app.database import SessionLocal
 from app.utils.auth import get_password_hash
 
 Base.metadata.create_all(bind=engine)
+
+def init_default_workstations(db):
+    existing_count = db.query(WorkStation).count()
+    if existing_count > 0:
+        print(f"已存在 {existing_count} 个工位，无需初始化")
+        return
+    
+    workstations = []
+    rows = 8
+    cols = 5
+    
+    for row in range(1, rows + 1):
+        for col in range(1, cols + 1):
+            code = f"W{row:02d}-{col:02d}"
+            name = f"工位 {row}排{col}列"
+            workstations.append(WorkStation(
+                code=code,
+                name=name,
+                row=row,
+                col=col,
+                status="available",
+                is_active=True
+            ))
+    
+    for ws in workstations:
+        db.add(ws)
+    db.commit()
+    print(f"成功初始化 {len(workstations)} 个工位（8行5列布局）")
 
 def init_db():
     db = SessionLocal()
@@ -59,6 +87,8 @@ def init_db():
             db.add(student_user)
             db.commit()
             print("学生账户已创建: student / student123")
+        
+        init_default_workstations(db)
     finally:
         db.close()
 
