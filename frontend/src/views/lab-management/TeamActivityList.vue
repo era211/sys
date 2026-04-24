@@ -213,12 +213,15 @@ const fetchData = async () => {
       skip: (queryParams.page - 1) * queryParams.limit,
       limit: queryParams.limit
     }
+    if (queryParams.title) params.title = queryParams.title
     
     const response = await teamActivityApi.getTeamActivities(params)
     activityList.value = response.data
     total.value = response.data.length
   } catch {
     ElMessage.error('获取团建活动列表失败')
+    activityList.value = []
+    total.value = 0
   } finally {
     loading.value = false
   }

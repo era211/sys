@@ -515,6 +515,8 @@ class ResearchAchievementBase(BaseModel):
     abstract: Optional[str] = None
     keywords: Optional[str] = None
     link_url: Optional[str] = None
+    google_scholar_url: Optional[str] = None
+    citations: Optional[int] = 0
     image_url: Optional[str] = None
     lab_profile_id: Optional[int] = None
     sort_order: int = 0
@@ -541,6 +543,8 @@ class ResearchAchievementUpdate(BaseModel):
     abstract: Optional[str] = None
     keywords: Optional[str] = None
     link_url: Optional[str] = None
+    google_scholar_url: Optional[str] = None
+    citations: Optional[int] = None
     image_url: Optional[str] = None
     lab_profile_id: Optional[int] = None
     sort_order: Optional[int] = None
@@ -563,7 +567,9 @@ class LabMemberBase(BaseModel):
     grade: Optional[str] = None
     major: Optional[str] = None
     advisor: Optional[str] = None
+    advisor_id: Optional[int] = None
     research_topic: Optional[str] = None
+    bio: Optional[str] = None
     email: Optional[str] = None
     phone: Optional[str] = None
     enrollment_date: Optional[date] = None
@@ -584,7 +590,9 @@ class LabMemberUpdate(BaseModel):
     grade: Optional[str] = None
     major: Optional[str] = None
     advisor: Optional[str] = None
+    advisor_id: Optional[int] = None
     research_topic: Optional[str] = None
+    bio: Optional[str] = None
     email: Optional[str] = None
     phone: Optional[str] = None
     enrollment_date: Optional[date] = None

@@ -49,11 +49,18 @@
         </el-table-column>
         <el-table-column prop="title" label="成果名称" min-width="250" show-overflow-tooltip />
         <el-table-column prop="authors" label="作者" width="180" show-overflow-tooltip />
-        <el-table-column prop="publication" label="发表/授权" width="180" show-overflow-tooltip />
+        <el-table-column prop="citations" label="引用次数" width="100" align="center">
+          <template #default="scope">
+            <span v-if="scope.row.citations">
+              <el-icon><Document /></el-icon>
+              {{ scope.row.citations }}
+            </span>
+            <span v-else>-</span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="publication" label="发表/授权" width="150" show-overflow-tooltip />
         <el-table-column prop="publication_date" label="日期" width="120" align="center" />
-        <el-table-column prop="doi" label="DOI/编号" width="150" show-overflow-tooltip />
-        <el-table-column prop="sort_order" label="排序" width="80" align="center" />
-        <el-table-column label="操作" width="200" fixed="right" align="center">
+        <el-table-column label="操作" width="220" fixed="right" align="center">
           <template #default="scope">
             <el-button type="primary" link @click="handleView(scope.row)">查看</el-button>
             <el-button type="primary" link @click="handleEdit(scope.row)">编辑</el-button>
@@ -78,15 +85,15 @@
     <el-dialog
       v-model="dialogVisible"
       :title="isEdit ? '编辑研究成果' : '新增研究成果'"
-      width="800px"
+      width="850px"
       :close-on-click-modal="false"
     >
-      <el-scrollbar max-height="500px">
+      <el-scrollbar max-height="550px">
         <el-form
           ref="formRef"
           :model="form"
           :rules="rules"
-          label-width="100px"
+          label-width="120px"
         >
           <el-form-item label="成果类型" prop="type">
             <el-select v-model="form.type" placeholder="请选择成果类型" style="width: 100%">
@@ -150,6 +157,25 @@
               </el-form-item>
             </el-col>
           </el-row>
+
+          <el-divider content-position="left">学术引用</el-divider>
+          
+          <el-row :gutter="20">
+            <el-col :span="12">
+              <el-form-item label="谷歌学术链接">
+                <el-input v-model="form.google_scholar_url" placeholder="粘贴谷歌学术论文链接" />
+              </el-form-item>
+            </el-col>
+            <el-col :span="12">
+              <el-form-item label="引用次数">
+                <el-input-number v-model="form.citations" :min="0" style="width: 100%" placeholder="谷歌学术引用数" />
+              </el-form-item>
+            </el-col>
+          </el-row>
+          
+          <el-form-item label="原文链接" prop="link_url">
+            <el-input v-model="form.link_url" placeholder="论文/项目的官方链接" />
+          </el-form-item>
           
           <el-row :gutter="20" v-if="form.type === 'project'">
             <el-col :span="12">
@@ -205,7 +231,7 @@
     <el-dialog
       v-model="viewDialogVisible"
       title="研究成果详情"
-      width="700px"
+      width="750px"
     >
       <div v-if="selectedAchievement" class="achievement-detail">
         <el-descriptions :column="2" border>
@@ -221,7 +247,30 @@
           <el-descriptions-item label="期刊">{{ selectedAchievement.journal || '-' }}</el-descriptions-item>
           <el-descriptions-item label="卷期">{{ selectedAchievement.volume || '-' }}</el-descriptions-item>
           <el-descriptions-item label="页码">{{ selectedAchievement.pages || '-' }}</el-descriptions-item>
+          <el-descriptions-item label="引用次数">
+            <span v-if="selectedAchievement.citations">
+              <el-icon><Document /></el-icon>
+              {{ selectedAchievement.citations }} 次
+            </span>
+            <span v-else>-</span>
+          </el-descriptions-item>
           <el-descriptions-item label="DOI/编号" :span="2">{{ selectedAchievement.doi || '-' }}</el-descriptions-item>
+          <template v-if="selectedAchievement.google_scholar_url">
+            <el-descriptions-item label="谷歌学术链接" :span="2">
+              <el-link :href="selectedAchievement.google_scholar_url" target="_blank" type="primary">
+                <el-icon><Link /></el-icon>
+                {{ selectedAchievement.google_scholar_url }}
+              </el-link>
+            </el-descriptions-item>
+          </template>
+          <template v-if="selectedAchievement.link_url">
+            <el-descriptions-item label="原文链接" :span="2">
+              <el-link :href="selectedAchievement.link_url" target="_blank" type="primary">
+                <el-icon><Link /></el-icon>
+                {{ selectedAchievement.link_url }}
+              </el-link>
+            </el-descriptions-item>
+          </template>
           <template v-if="selectedAchievement.type === 'project'">
             <el-descriptions-item label="项目编号">{{ selectedAchievement.project_number || '-' }}</el-descriptions-item>
             <el-descriptions-item label="资助金额">{{ selectedAchievement.funding_amount ? selectedAchievement.funding_amount + '万元' : '-' }}</el-descriptions-item>
@@ -231,7 +280,7 @@
         
         <el-divider content-position="left">关键词</el-divider>
         <div class="detail-content">
-          <el-tag v-for="(keyword, index) in selectedAchievement.keywords?.split(',')" :key="index" class="keyword-tag">
+          <el-tag v-for="(keyword, index) in getKeywords(selectedAchievement.keywords)" :key="index" class="keyword-tag">
             {{ keyword.trim() }}
           </el-tag>
         </div>
@@ -248,7 +297,7 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from 'element-plus'
-import { Plus, Search, Refresh } from '@element-plus/icons-vue'
+import { Plus, Search, Refresh, Document, Link } from '@element-plus/icons-vue'
 import { researchAchievementApi } from '../../api'
 import type { ResearchAchievement } from '../../types'
 
@@ -284,6 +333,9 @@ const form = reactive({
   funding_source: '',
   keywords: '',
   abstract: '',
+  link_url: '',
+  google_scholar_url: '',
+  citations: 0,
   sort_order: 0
 })
 
@@ -314,6 +366,11 @@ const getAchievementTagType = (type: string) => {
   return map[type] || 'info'
 }
 
+const getKeywords = (keywords?: string) => {
+  if (!keywords) return []
+  return keywords.split(',').filter(k => k.trim())
+}
+
 const fetchData = async () => {
   loading.value = true
   try {
@@ -324,10 +381,12 @@ const fetchData = async () => {
     if (queryParams.type) params.type = queryParams.type
     
     const response = await researchAchievementApi.getAchievements(params)
-    achievementList.value = response.data
-    total.value = response.data.length
+    achievementList.value = response.data || []
+    total.value = achievementList.value.length
   } catch {
     ElMessage.error('获取研究成果列表失败')
+    achievementList.value = []
+    total.value = 0
   } finally {
     loading.value = false
   }
@@ -359,6 +418,9 @@ const resetForm = () => {
     funding_source: '',
     keywords: '',
     abstract: '',
+    link_url: '',
+    google_scholar_url: '',
+    citations: 0,
     sort_order: 0
   })
 }
@@ -393,6 +455,9 @@ const handleEdit = (row: ResearchAchievement) => {
     funding_source: row.funding_source || '',
     keywords: row.keywords || '',
     abstract: row.abstract || '',
+    link_url: row.link_url || '',
+    google_scholar_url: row.google_scholar_url || '',
+    citations: row.citations || 0,
     sort_order: row.sort_order || 0
   })
   dialogVisible.value = true
@@ -420,6 +485,9 @@ const handleSubmit = async () => {
           funding_source: form.funding_source || undefined,
           keywords: form.keywords || undefined,
           abstract: form.abstract || undefined,
+          link_url: form.link_url || undefined,
+          google_scholar_url: form.google_scholar_url || undefined,
+          citations: form.citations || undefined,
           sort_order: form.sort_order
         }
         

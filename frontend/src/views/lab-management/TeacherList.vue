@@ -41,6 +41,18 @@
         style="width: 100%"
       >
         <el-table-column prop="id" label="ID" width="80" align="center" />
+        <el-table-column prop="avatar_url" label="头像" width="80" align="center">
+          <template #default="scope">
+            <el-avatar :size="40" class="table-avatar">
+              <template v-if="scope.row.avatar_url">
+                <img :src="scope.row.avatar_url" :alt="scope.row.name" />
+              </template>
+              <template v-else>
+                {{ scope.row.name.charAt(0) }}
+              </template>
+            </el-avatar>
+          </template>
+        </el-table-column>
         <el-table-column prop="name" label="姓名" width="100" />
         <el-table-column prop="name_en" label="英文名" width="120" />
         <el-table-column prop="title" label="职称" width="100" align="center">
@@ -83,13 +95,35 @@
       width="800px"
       :close-on-click-modal="false"
     >
-      <el-scrollbar max-height="500px">
+      <el-scrollbar max-height="550px">
         <el-form
           ref="formRef"
           :model="form"
           :rules="rules"
           label-width="100px"
         >
+          <el-row :gutter="20">
+            <el-col :span="24">
+              <el-form-item label="头像">
+                <el-upload
+                  class="avatar-uploader"
+                  :action="uploadUrl"
+                  :headers="uploadHeaders"
+                  :show-file-list="false"
+                  :on-success="handleAvatarSuccess"
+                  :before-upload="beforeAvatarUpload"
+                  accept="image/*"
+                >
+                  <el-avatar v-if="form.avatar_url" :size="80" class="avatar-preview">
+                    <img :src="form.avatar_url" :alt="form.name" />
+                  </el-avatar>
+                  <el-icon v-else class="avatar-uploader-icon"><Plus /></el-icon>
+                </el-upload>
+                <div class="upload-tip">点击上传头像（支持 jpg、png 格式，大小不超过 2MB）</div>
+              </el-form-item>
+            </el-col>
+          </el-row>
+          
           <el-row :gutter="20">
             <el-col :span="12">
               <el-form-item label="姓名" prop="name">
@@ -98,7 +132,7 @@
             </el-col>
             <el-col :span="12">
               <el-form-item label="英文名" prop="name_en">
-              <el-input v-model="form.name_en" placeholder="请输入英文名" />
+                <el-input v-model="form.name_en" placeholder="请输入英文名" />
               </el-form-item>
             </el-col>
           </el-row>
@@ -213,11 +247,28 @@
       width="700px"
     >
       <div v-if="selectedTeacher" class="teacher-detail">
+        <div class="detail-header">
+          <el-avatar :size="100" class="detail-avatar">
+            <template v-if="selectedTeacher.avatar_url">
+              <img :src="selectedTeacher.avatar_url" :alt="selectedTeacher.name" />
+            </template>
+            <template v-else>
+              {{ selectedTeacher.name.charAt(0) }}
+            </template>
+          </el-avatar>
+          <div class="detail-header-info">
+            <h3>{{ selectedTeacher.name }}</h3>
+            <p v-if="selectedTeacher.name_en">{{ selectedTeacher.name_en }}</p>
+            <el-tag :type="getTitleType(selectedTeacher.title)" size="small" v-if="selectedTeacher.title">
+              {{ selectedTeacher.title }}
+            </el-tag>
+            <el-tag type="info" size="small" style="margin-left: 8px" v-if="selectedTeacher.position">
+              {{ selectedTeacher.position }}
+            </el-tag>
+          </div>
+        </div>
+        
         <el-descriptions :column="2" border>
-          <el-descriptions-item label="姓名">{{ selectedTeacher.name }}</el-descriptions-item>
-          <el-descriptions-item label="英文名">{{ selectedTeacher.name_en || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="职称">{{ selectedTeacher.title }}</el-descriptions-item>
-          <el-descriptions-item label="职务">{{ selectedTeacher.position || '-' }}</el-descriptions-item>
           <el-descriptions-item label="邮箱">{{ selectedTeacher.email || '-' }}</el-descriptions-item>
           <el-descriptions-item label="电话">{{ selectedTeacher.phone || '-' }}</el-descriptions-item>
           <el-descriptions-item label="办公室" :span="2">{{ selectedTeacher.office || '-' }}</el-descriptions-item>
@@ -254,6 +305,7 @@
         <el-divider v-if="selectedTeacher.personal_website" content-position="left">个人主页</el-divider>
         <div v-if="selectedTeacher.personal_website" class="detail-content">
           <el-link :href="selectedTeacher.personal_website" target="_blank">
+            <el-icon><Link /></el-icon>
             {{ selectedTeacher.personal_website }}
           </el-link>
         </div>
@@ -263,9 +315,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted } from 'vue'
-import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from 'element-plus'
-import { Plus, Search, Refresh } from '@element-plus/icons-vue'
+import { ref, reactive, onMounted, computed } from 'vue'
+import { ElMessage, ElMessageBox, type FormInstance, type FormRules, UploadProps } from 'element-plus'
+import { Plus, Search, Refresh, Link } from '@element-plus/icons-vue'
 import { teacherApi } from '../../api'
 import type { Teacher } from '../../types'
 
@@ -280,6 +332,13 @@ const total = ref(0)
 const editId = ref<number | null>(null)
 const selectedTeacher = ref<Teacher | null>(null)
 
+const uploadUrl = '/api/upload'
+
+const uploadHeaders = computed(() => {
+  const token = localStorage.getItem('token')
+  return token ? { Authorization: `Bearer ${token}` } : {}
+})
+
 const queryParams = reactive({
   page: 1,
   limit: 10,
@@ -290,6 +349,7 @@ const queryParams = reactive({
 const form = reactive({
   name: '',
   name_en: '',
+  avatar_url: '',
   title: '',
   position: '',
   email: '',
@@ -309,13 +369,38 @@ const rules: FormRules = {
   title: [{ required: true, message: '请选择职称', trigger: 'change' }]
 }
 
-const getTitleType = (title: string) => {
+const getTitleType = (title: string | undefined) => {
+  if (!title) return 'info'
   const map: Record<string, string> = {
     '教授': 'danger',
     '副教授': 'warning',
     '讲师': 'primary'
   }
   return map[title] || 'info'
+}
+
+const handleAvatarSuccess: UploadProps['onSuccess'] = (response: any) => {
+  if (response && response.url) {
+    form.avatar_url = response.url
+    ElMessage.success('头像上传成功')
+  } else {
+    ElMessage.error('上传失败，请重试')
+  }
+}
+
+const beforeAvatarUpload: UploadProps['beforeUpload'] = (rawFile: File) => {
+  const isImage = rawFile.type.startsWith('image/')
+  const isLt2M = rawFile.size / 1024 / 1024 < 2
+
+  if (!isImage) {
+    ElMessage.error('只能上传图片文件！')
+    return false
+  }
+  if (!isLt2M) {
+    ElMessage.error('图片大小不能超过 2MB！')
+    return false
+  }
+  return true
 }
 
 const fetchData = async () => {
@@ -328,10 +413,12 @@ const fetchData = async () => {
     if (queryParams.title) params.is_active = true
     
     const response = await teacherApi.getTeachers(params)
-    teacherList.value = response.data
-    total.value = response.data.length
-  } catch {
-    ElMessage.error('获取教师列表失败')
+    teacherList.value = response.data || []
+    total.value = response.data ? response.data.length : 0
+  } catch (error: any) {
+    ElMessage.error(error.response?.data?.detail || '获取教师列表失败')
+    teacherList.value = []
+    total.value = 0
   } finally {
     loading.value = false
   }
@@ -352,6 +439,7 @@ const resetForm = () => {
   Object.assign(form, {
     name: '',
     name_en: '',
+    avatar_url: '',
     title: '',
     position: '',
     email: '',
@@ -385,6 +473,7 @@ const handleEdit = (row: Teacher) => {
   Object.assign(form, {
     name: row.name,
     name_en: row.name_en || '',
+    avatar_url: row.avatar_url || '',
     title: row.title,
     position: row.position || '',
     email: row.email || '',
@@ -411,6 +500,7 @@ const handleSubmit = async () => {
         const submitData: any = {
           name: form.name,
           name_en: form.name_en || undefined,
+          avatar_url: form.avatar_url || undefined,
           title: form.title,
           position: form.position || undefined,
           email: form.email || undefined,
@@ -444,7 +534,7 @@ const handleSubmit = async () => {
 }
 
 const handleDelete = (row: Teacher) => {
-  ElMessageBox.confirm(`确定要删除教师 "${row.name}" 吗？`, '提示', {
+  ElMessageBox.confirm(`确定要删除教师 "${row.name}" 吗？', '提示', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
     type: 'warning'
@@ -494,5 +584,76 @@ onMounted(() => {
   white-space: pre-wrap;
   color: #606266;
   font-size: 14px;
+}
+
+.table-avatar {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.avatar-uploader {
+  text-align: center;
+}
+
+.avatar-uploader :deep(.el-upload) {
+  border: 1px dashed #d9d9d9;
+  border-radius: 8px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: var(--el-transition-duration-fast);
+}
+
+.avatar-uploader :deep(.el-upload:hover) {
+  border-color: #409eff;
+}
+
+.avatar-uploader-icon {
+  font-size: 28px;
+  color: #8c939d;
+  width: 80px;
+  height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.avatar-preview {
+  width: 80px;
+  height: 80px;
+  display: block;
+}
+
+.upload-tip {
+  font-size: 12px;
+  color: #909399;
+  margin-top: 8px;
+}
+
+.detail-header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 20px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #ebeef5;
+}
+
+.detail-avatar {
+  width: 100px;
+  height: 100px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  font-size: 36px;
+}
+
+.detail-header-info h3 {
+  margin: 0 0 8px 0;
+  font-size: 20px;
+  color: #303133;
+}
+
+.detail-header-info p {
+  margin: 0 0 12px 0;
+  font-size: 14px;
+  color: #909399;
 }
 </style>

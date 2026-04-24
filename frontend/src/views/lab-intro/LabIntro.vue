@@ -196,72 +196,79 @@
 
       <el-tab-pane label="研究成果" name="achievements">
         <div class="achievements-section">
-          <div class="filter-bar">
-            <el-select v-model="achievementType" placeholder="全部类型" clearable @change="fetchAchievements">
-              <el-option label="论文" value="paper" />
-              <el-option label="专利" value="patent" />
-              <el-option label="项目" value="project" />
-              <el-option label="获奖" value="award" />
-              <el-option label="软件" value="software" />
-              <el-option label="其他" value="other" />
-            </el-select>
-          </div>
-
-          <el-timeline>
-            <el-timeline-item
-              v-for="achievement in achievements"
-              :key="achievement.id"
-              :type="getAchievementType(achievement.type)"
-              :timestamp="formatDate(achievement.publication_date)"
-              placement="top"
-            >
-              <el-card class="achievement-card" shadow="hover">
-                <div class="achievement-header">
-                  <h4 class="achievement-title">{{ achievement.title }}</h4>
-                  <el-tag :type="getAchievementType(achievement.type)" size="small">
-                    {{ getAchievementTypeName(achievement.type) }}
-                  </el-tag>
-                </div>
-                <div class="achievement-authors" v-if="achievement.authors">
-                  <el-icon><User /></el-icon>
-                  <span>{{ achievement.authors }}</span>
-                </div>
-                <div class="achievement-publication" v-if="achievement.publication || achievement.journal">
-                  <el-icon><Document /></el-icon>
-                  <span>{{ achievement.publication || achievement.journal }}</span>
-                  <span v-if="achievement.volume" class="detail">, Vol.{{ achievement.volume }}</span>
-                  <span v-if="achievement.issue" class="detail">, No.{{ achievement.issue }}</span>
-                  <span v-if="achievement.pages" class="detail">, pp.{{ achievement.pages }}</span>
-                </div>
-                <div class="achievement-patent" v-if="achievement.type === 'patent' && achievement.patent_number">
-                  <el-icon><Collection /></el-icon>
-                  <span>专利号：{{ achievement.patent_number }}</span>
-                </div>
-                <div class="achievement-project" v-if="achievement.type === 'project' && (achievement.project_number || achievement.funding_amount || achievement.funding_source)">
-                  <el-icon><Coin /></el-icon>
-                  <span v-if="achievement.project_number">项目编号：{{ achievement.project_number }}</span>
-                  <span v-if="achievement.funding_amount" style="margin-left: 16px">经费：{{ achievement.funding_amount }}万元</span>
-                  <span v-if="achievement.funding_source" style="margin-left: 16px">来源：{{ achievement.funding_source }}</span>
-                </div>
-                <div class="achievement-abstract" v-if="achievement.abstract">
-                  <label>摘要：</label>
-                  <span>{{ achievement.abstract }}</span>
-                </div>
-                <div class="achievement-keywords" v-if="achievement.keywords">
-                  <el-tag v-for="kw in splitTags(achievement.keywords)" :key="kw" size="small" type="info" style="margin: 2px">
-                    {{ kw }}
-                  </el-tag>
-                </div>
-                <div class="achievement-links" v-if="achievement.link_url">
-                  <el-link :href="achievement.link_url" target="_blank" type="primary">
-                    <el-icon><Link /></el-icon>
-                    查看原文
-                  </el-link>
-                </div>
-              </el-card>
-            </el-timeline-item>
-          </el-timeline>
-          <el-empty v-if="achievements.length === 0" description="暂无研究成果" />
+          <template v-if="achievements.length > 0">
+            <div v-for="(groupedAchievements, type) in groupedAchievements" :key="type" class="achievement-type-section">
+              <el-divider>
+                <el-tag :type="getAchievementType(type)" size="large">
+                  {{ getAchievementTypeName(type) }} ({{ groupedAchievements.length }})
+                </el-tag>
+              </el-divider>
+              
+              <el-timeline>
+                <el-timeline-item
+                  v-for="achievement in groupedAchievements"
+                  :key="achievement.id"
+                  :type="getAchievementType(achievement.type)"
+                  :timestamp="formatDate(achievement.publication_date)"
+                  placement="top"
+                >
+                  <el-card class="achievement-card" shadow="hover">
+                    <div class="achievement-header">
+                      <h4 class="achievement-title">{{ achievement.title }}</h4>
+                      <el-tag :type="getAchievementType(achievement.type)" size="small">
+                        {{ getAchievementTypeName(achievement.type) }}
+                      </el-tag>
+                    </div>
+                    <div class="achievement-authors" v-if="achievement.authors">
+                      <el-icon><User /></el-icon>
+                      <span>{{ achievement.authors }}</span>
+                    </div>
+                    <div class="achievement-publication" v-if="achievement.publication || achievement.journal">
+                      <el-icon><Document /></el-icon>
+                      <span>{{ achievement.publication || achievement.journal }}</span>
+                      <span v-if="achievement.volume" class="detail">, Vol.{{ achievement.volume }}</span>
+                      <span v-if="achievement.issue" class="detail">, No.{{ achievement.issue }}</span>
+                      <span v-if="achievement.pages" class="detail">, pp.{{ achievement.pages }}</span>
+                    </div>
+                    <div class="achievement-citations" v-if="achievement.citations && achievement.citations > 0">
+                      <el-icon><DataAnalysis /></el-icon>
+                      <span>引用次数：<strong>{{ achievement.citations }}</strong> 次</span>
+                    </div>
+                    <div class="achievement-patent" v-if="achievement.type === 'patent' && achievement.patent_number">
+                      <el-icon><Collection /></el-icon>
+                      <span>专利号：{{ achievement.patent_number }}</span>
+                    </div>
+                    <div class="achievement-project" v-if="achievement.type === 'project' && (achievement.project_number || achievement.funding_amount || achievement.funding_source)">
+                      <el-icon><Coin /></el-icon>
+                      <span v-if="achievement.project_number">项目编号：{{ achievement.project_number }}</span>
+                      <span v-if="achievement.funding_amount" style="margin-left: 16px">经费：{{ achievement.funding_amount }}万元</span>
+                      <span v-if="achievement.funding_source" style="margin-left: 16px">来源：{{ achievement.funding_source }}</span>
+                    </div>
+                    <div class="achievement-abstract" v-if="achievement.abstract">
+                      <label>摘要：</label>
+                      <span>{{ achievement.abstract }}</span>
+                    </div>
+                    <div class="achievement-keywords" v-if="achievement.keywords">
+                      <el-tag v-for="kw in splitTags(achievement.keywords)" :key="kw" size="small" type="info" style="margin: 2px">
+                        {{ kw }}
+                      </el-tag>
+                    </div>
+                    <div class="achievement-links">
+                      <el-link v-if="achievement.google_scholar_url" :href="achievement.google_scholar_url" target="_blank" type="primary" style="margin-right: 16px">
+                        <el-icon><Link /></el-icon>
+                        谷歌学术
+                      </el-link>
+                      <el-link v-if="achievement.link_url" :href="achievement.link_url" target="_blank" type="primary">
+                        <el-icon><Link /></el-icon>
+                        查看原文
+                      </el-link>
+                    </div>
+                  </el-card>
+                </el-timeline-item>
+              </el-timeline>
+            </div>
+          </template>
+          <el-empty v-else description="暂无研究成果" />
         </div>
       </el-tab-pane>
 
@@ -464,7 +471,7 @@ import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import {
   OfficeBuilding, Location, Message, Phone, Document, Aim, Star, Clock, Cpu,
-  MagicStick, User, Collection, Coin, Link, Picture, Calendar, Setting
+  MagicStick, User, Collection, Coin, Link, Picture, Calendar, Setting, DataAnalysis
 } from '@element-plus/icons-vue'
 import { useUserStore } from '../../stores'
 import {
@@ -492,6 +499,34 @@ const memberStatus = ref<string>('')
 
 const teacherDialogVisible = ref(false)
 const selectedTeacher = ref<Teacher | null>(null)
+
+const achievementTypeOrder = ['paper', 'patent', 'project', 'award', 'software', 'other']
+
+const groupedAchievements = computed(() => {
+  const groups: Record<string, ResearchAchievement[]> = {}
+  
+  achievements.value.forEach(a => {
+    if (!groups[a.type]) {
+      groups[a.type] = []
+    }
+    groups[a.type].push(a)
+  })
+  
+  const sortedGroups: Record<string, ResearchAchievement[]> = {}
+  achievementTypeOrder.forEach(type => {
+    if (groups[type] && groups[type].length > 0) {
+      sortedGroups[type] = groups[type]
+    }
+  })
+  
+  Object.keys(groups).forEach(type => {
+    if (!achievementTypeOrder.includes(type)) {
+      sortedGroups[type] = groups[type]
+    }
+  })
+  
+  return sortedGroups
+})
 
 const formatText = (text: string) => {
   return text.replace(/\n/g, '<br/>')
@@ -606,9 +641,6 @@ const fetchAchievements = async () => {
     const params: any = { is_active: true }
     if (currentProfile.value) {
       params.lab_profile_id = currentProfile.value.id
-    }
-    if (achievementType.value) {
-      params.type = achievementType.value
     }
     const response = await researchAchievementApi.getAchievements(params)
     achievements.value = response.data
@@ -972,6 +1004,7 @@ onMounted(() => {
 
 .achievement-authors,
 .achievement-publication,
+.achievement-citations,
 .achievement-patent,
 .achievement-project {
   display: flex;
@@ -980,6 +1013,10 @@ onMounted(() => {
   font-size: 13px;
   color: #606266;
   margin-bottom: 8px;
+}
+
+.achievement-citations strong {
+  color: #409eff;
 }
 
 .achievement-publication .detail {

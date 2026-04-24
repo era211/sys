@@ -345,6 +345,8 @@ const fetchData = async () => {
     total.value = response.data.length
   } catch {
     ElMessage.error('获取实验室概况列表失败')
+    profileList.value = []
+    total.value = 0
   } finally {
     loading.value = false
   }

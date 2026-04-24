@@ -201,6 +201,8 @@ const fetchData = async () => {
     total.value = response.data.length
   } catch {
     ElMessage.error('获取研究方向列表失败')
+    directionList.value = []
+    total.value = 0
   } finally {
     loading.value = false
   }

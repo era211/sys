@@ -237,6 +237,8 @@ export interface ResearchAchievement {
   abstract?: string
   keywords?: string
   link_url?: string
+  google_scholar_url?: string
+  citations?: number
   image_url?: string
   lab_profile_id?: number
   sort_order: number
@@ -255,7 +257,9 @@ export interface LabMember {
   grade?: string
   major?: string
   advisor?: string
+  advisor_id?: number
   research_topic?: string
+  bio?: string
   email?: string
   phone?: string
   enrollment_date?: string

@@ -279,6 +279,8 @@ class ResearchAchievement(Base):
     abstract = Column(Text, nullable=True)
     keywords = Column(String(500), nullable=True)
     link_url = Column(String(500), nullable=True)
+    google_scholar_url = Column(String(500), nullable=True)
+    citations = Column(Integer, default=0)
     image_url = Column(String(500), nullable=True)
     lab_profile_id = Column(Integer, ForeignKey("lab_profiles.id"), nullable=True)
     sort_order = Column(Integer, default=0)
@@ -300,7 +302,9 @@ class LabMember(Base):
     grade = Column(String(50), nullable=True)
     major = Column(String(100), nullable=True)
     advisor = Column(String(100), nullable=True)
+    advisor_id = Column(Integer, ForeignKey("teachers.id"), nullable=True)
     research_topic = Column(String(500), nullable=True)
+    bio = Column(Text, nullable=True)
     email = Column(String(100), nullable=True)
     phone = Column(String(50), nullable=True)
     enrollment_date = Column(Date, nullable=True)
@@ -313,6 +317,7 @@ class LabMember(Base):
 
     lab_profile = relationship("LabProfile", back_populates="members")
     user = relationship("User")
+    advisor_teacher = relationship("Teacher")
 
 class TeamActivity(Base):
     __tablename__ = "team_activities"
