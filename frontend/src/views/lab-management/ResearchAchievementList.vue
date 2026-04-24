@@ -473,23 +473,24 @@ const handleSubmit = async () => {
         const submitData: any = {
           type: form.type,
           title: form.title,
-          authors: form.authors || undefined,
-          publication: form.publication || undefined,
-          publication_date: form.publication_date || undefined,
-          journal: form.journal || undefined,
-          volume: form.volume || undefined,
-          pages: form.pages || undefined,
-          doi: form.doi || undefined,
-          project_number: form.project_number || undefined,
-          funding_amount: form.funding_amount || undefined,
-          funding_source: form.funding_source || undefined,
-          keywords: form.keywords || undefined,
-          abstract: form.abstract || undefined,
-          link_url: form.link_url || undefined,
-          google_scholar_url: form.google_scholar_url || undefined,
-          citations: form.citations || undefined,
           sort_order: form.sort_order
         }
+        
+        if (form.authors) submitData.authors = form.authors
+        if (form.publication) submitData.publication = form.publication
+        if (form.publication_date) submitData.publication_date = form.publication_date
+        if (form.journal) submitData.journal = form.journal
+        if (form.volume) submitData.volume = form.volume
+        if (form.pages) submitData.pages = form.pages
+        if (form.doi) submitData.doi = form.doi
+        if (form.project_number) submitData.project_number = form.project_number
+        if (form.funding_amount !== undefined && form.funding_amount !== null) submitData.funding_amount = form.funding_amount
+        if (form.funding_source) submitData.funding_source = form.funding_source
+        if (form.keywords) submitData.keywords = form.keywords
+        if (form.abstract) submitData.abstract = form.abstract
+        if (form.link_url) submitData.link_url = form.link_url
+        if (form.google_scholar_url) submitData.google_scholar_url = form.google_scholar_url
+        if (form.citations !== undefined && form.citations !== null) submitData.citations = form.citations
         
         if (isEdit.value && editId.value) {
           await researchAchievementApi.updateAchievement(editId.value, submitData)
@@ -501,7 +502,9 @@ const handleSubmit = async () => {
         dialogVisible.value = false
         fetchData()
       } catch (error: any) {
-        ElMessage.error(error.response?.data?.detail || '操作失败')
+        console.error('提交失败:', error)
+        const errorMsg = error.response?.data?.detail || error.message || '操作失败'
+        ElMessage.error(errorMsg)
       } finally {
         submitLoading.value = false
       }

@@ -613,9 +613,6 @@ const fetchLabProfile = async () => {
 const fetchTeachers = async () => {
   try {
     const params: any = { is_active: true }
-    if (currentProfile.value) {
-      params.lab_profile_id = currentProfile.value.id
-    }
     const response = await teacherApi.getTeachers(params)
     teachers.value = response.data
   } catch {
@@ -626,9 +623,6 @@ const fetchTeachers = async () => {
 const fetchResearchDirections = async () => {
   try {
     const params: any = { is_active: true }
-    if (currentProfile.value) {
-      params.lab_profile_id = currentProfile.value.id
-    }
     const response = await researchDirectionApi.getResearchDirections(params)
     researchDirections.value = response.data
   } catch {
@@ -639,9 +633,6 @@ const fetchResearchDirections = async () => {
 const fetchAchievements = async () => {
   try {
     const params: any = { is_active: true }
-    if (currentProfile.value) {
-      params.lab_profile_id = currentProfile.value.id
-    }
     const response = await researchAchievementApi.getAchievements(params)
     achievements.value = response.data
   } catch {
@@ -652,9 +643,6 @@ const fetchAchievements = async () => {
 const fetchMembers = async () => {
   try {
     const params: any = {}
-    if (currentProfile.value) {
-      params.lab_profile_id = currentProfile.value.id
-    }
     if (memberDegree.value) {
       params.degree = memberDegree.value
     }
