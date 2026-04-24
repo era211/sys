@@ -327,7 +327,7 @@
 
 <script setup lang="ts">
 import { ref, reactive, onMounted, computed } from 'vue'
-import { ElMessage, ElMessageBox, type FormInstance, type FormRules, UploadFile, UploadProps } from 'element-plus'
+import { ElMessage, ElMessageBox, type FormInstance, type FormRules, UploadProps } from 'element-plus'
 import { Plus, Search, Refresh } from '@element-plus/icons-vue'
 import { labMemberApi, teacherApi } from '../../api'
 import type { LabMember, Teacher } from '../../types'
