@@ -66,7 +66,7 @@
               size="large"
               :loading="checkLoading"
               @click="handleCheckIn"
-              :disabled="todayAttendance?.check_in_time"
+              :disabled="isCheckedIn"
             >
               <el-icon><Checked /></el-icon>
               签到
@@ -76,14 +76,14 @@
               size="large"
               :loading="checkLoading"
               @click="handleCheckOut"
-              :disabled="!todayAttendance?.check_in_time || todayAttendance?.check_out_time"
+              :disabled="!isCheckedIn || isCheckedOut"
             >
               <el-icon><Close /></el-icon>
               签退
             </el-button>
           </div>
           
-          <div class="quick-actions" v-if="!todayAttendance?.check_in_time">
+          <div class="quick-actions" v-if="!isCheckedIn">
             <el-divider content-position="center">
               <span class="divider-text">工位管理</span>
             </el-divider>
@@ -390,6 +390,20 @@ const filteredBindWorkstations = computed(() => {
       ws.name.toLowerCase().includes(search)
     )
   )
+})
+
+const isCheckedIn = computed(() => {
+  if (todayAttendance.value) {
+    return !!todayAttendance.value.check_in_time
+  }
+  return currentStatus.value.is_checked_in
+})
+
+const isCheckedOut = computed(() => {
+  if (todayAttendance.value) {
+    return !!todayAttendance.value.check_out_time
+  }
+  return currentStatus.value.is_checked_out
 })
 
 const monthlyStats = computed(() => {
