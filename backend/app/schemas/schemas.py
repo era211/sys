@@ -237,24 +237,106 @@ class Experiment(ExperimentBase):
     class Config:
         from_attributes = True
 
+class WorkStationStatus(str, Enum):
+    AVAILABLE = "available"
+    OCCUPIED = "occupied"
+    MAINTENANCE = "maintenance"
+    INACTIVE = "inactive"
+
+class WorkStationBase(BaseModel):
+    code: str
+    name: str
+    location: Optional[str] = None
+    row: Optional[int] = None
+    col: Optional[int] = None
+    status: str = "available"
+    description: Optional[str] = None
+    is_active: bool = True
+
+class WorkStationCreate(WorkStationBase):
+    pass
+
+class WorkStationUpdate(BaseModel):
+    code: Optional[str] = None
+    name: Optional[str] = None
+    location: Optional[str] = None
+    row: Optional[int] = None
+    col: Optional[int] = None
+    status: Optional[str] = None
+    description: Optional[str] = None
+    is_active: Optional[bool] = None
+    current_user_id: Optional[int] = None
+
+class WorkStation(WorkStationBase):
+    id: int
+    current_user_id: Optional[int] = None
+    created_at: datetime
+    updated_at: Optional[datetime] = None
+    current_user: Optional[User] = None
+    bound_user: Optional[User] = None
+
+    class Config:
+        from_attributes = True
+
+class WorkStationDetail(WorkStation):
+    pass
+
 class AttendanceBase(BaseModel):
     check_in_time: datetime
     check_out_time: Optional[datetime] = None
 
 class AttendanceCreate(AttendanceBase):
-    pass
+    workstation_id: Optional[int] = None
+
+class CheckInRequest(BaseModel):
+    workstation_id: Optional[int] = None
+
+class AttendanceUpdate(BaseModel):
+    check_out_time: Optional[datetime] = None
+    duration: Optional[float] = None
 
 class Attendance(AttendanceBase):
     id: int
     user_id: int
+    workstation_id: Optional[int] = None
     duration: Optional[float] = None
     date: date
     created_at: datetime
     updated_at: Optional[datetime] = None
     user: Optional[User] = None
+    workstation: Optional[WorkStation] = None
 
     class Config:
         from_attributes = True
+
+class AttendanceDetail(Attendance):
+    pass
+
+class DailyAttendanceStats(BaseModel):
+    date: date
+    total_users: int = 0
+    checked_in: int = 0
+    checked_out: int = 0
+    avg_duration: float = 0.0
+    total_duration: float = 0.0
+
+class UserAttendanceStats(BaseModel):
+    user_id: int
+    user_name: str
+    total_days: int = 0
+    total_duration: float = 0.0
+    avg_duration: float = 0.0
+    late_days: int = 0
+    early_leave_days: int = 0
+
+class WorkStationUsageStats(BaseModel):
+    workstation_id: int
+    workstation_code: str
+    workstation_name: str
+    total_uses: int = 0
+    total_duration: float = 0.0
+    avg_duration: float = 0.0
+    current_user: Optional[str] = None
 
 class MaintenanceBase(BaseModel):
     title: str

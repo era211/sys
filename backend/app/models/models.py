@@ -18,6 +18,7 @@ class User(Base):
     grade = Column(String(20), nullable=True)
     advisor = Column(String(50), nullable=True)
     is_active = Column(Boolean, default=True)
+    bound_workstation_id = Column(Integer, ForeignKey("workstations.id"), nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
@@ -26,6 +27,7 @@ class User(Base):
     experiments = relationship("Experiment", back_populates="user")
     attendances = relationship("Attendance", back_populates="user")
     notifications = relationship("Notification", back_populates="user")
+    bound_workstation = relationship("WorkStation", foreign_keys=[bound_workstation_id], back_populates="bound_user")
 
 class Laboratory(Base):
     __tablename__ = "laboratories"
@@ -120,6 +122,26 @@ class Experiment(Base):
     user = relationship("User", back_populates="experiments")
     laboratory = relationship("Laboratory", back_populates="experiments")
 
+class WorkStation(Base):
+    __tablename__ = "workstations"
+
+    id = Column(Integer, primary_key=True, index=True)
+    code = Column(String(50), unique=True, nullable=False, index=True)
+    name = Column(String(100), nullable=False)
+    location = Column(String(200), nullable=True)
+    row = Column(Integer, nullable=True)
+    col = Column(Integer, nullable=True)
+    status = Column(String(20), default="available")
+    description = Column(Text, nullable=True)
+    current_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    is_active = Column(Boolean, default=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+    bound_user = relationship("User", foreign_keys="User.bound_workstation_id", back_populates="bound_workstation")
+    current_user = relationship("User", foreign_keys=[current_user_id])
+    attendances = relationship("Attendance", back_populates="workstation")
+
 class Attendance(Base):
     __tablename__ = "attendances"
 
@@ -130,11 +152,13 @@ class Attendance(Base):
     date = Column(Date, nullable=False, index=True)
     
     user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    workstation_id = Column(Integer, ForeignKey("workstations.id"), nullable=True)
     
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     user = relationship("User", back_populates="attendances")
+    workstation = relationship("WorkStation", back_populates="attendances")
 
 class Maintenance(Base):
     __tablename__ = "maintenances"

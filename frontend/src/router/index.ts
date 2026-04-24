@@ -117,6 +117,18 @@ const routes: RouteRecordRaw[] = [
         meta: { title: '考勤管理' }
       },
       {
+        path: 'workstation-status',
+        name: 'WorkstationStatus',
+        component: () => import('../views/attendance/WorkStationStatus.vue'),
+        meta: { title: '工位状态' }
+      },
+      {
+        path: 'attendance-stats',
+        name: 'AttendanceStats',
+        component: () => import('../views/attendance/AttendanceStats.vue'),
+        meta: { title: '考勤统计', requiresTeacher: true }
+      },
+      {
         path: 'maintenance',
         name: 'Maintenance',
         component: () => import('../views/maintenance/MaintenanceList.vue'),

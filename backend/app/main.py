@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from app.routers import items, auth, users, laboratories, devices, reservations, experiments, attendances, maintenances, notifications, dashboard
 from app.routers import lab_profiles, teachers, research_directions, research_achievements, lab_members, team_activities
-from app.routers import servers, compute_tasks, usage_records, uploads
+from app.routers import servers, compute_tasks, usage_records, uploads, workstations
 from app.database import engine, Base
 from app.models.models import User
 from app.database import SessionLocal
@@ -97,6 +97,7 @@ app.include_router(servers.router, prefix="/api/servers", tags=["服务器管理
 app.include_router(compute_tasks.router, prefix="/api/compute-tasks", tags=["计算任务"])
 app.include_router(usage_records.router, prefix="/api/usage-records", tags=["使用记录"])
 app.include_router(uploads.router, prefix="/api/upload", tags=["文件上传"])
+app.include_router(workstations.router, prefix="/api/workstations", tags=["工位管理"])
 
 @app.get("/")
 def read_root():

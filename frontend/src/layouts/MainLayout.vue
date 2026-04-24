@@ -101,10 +101,24 @@
           <template #title>实验记录</template>
         </el-menu-item>
         
-        <el-menu-item index="/attendance">
-          <el-icon><Clock /></el-icon>
-          <template #title>考勤管理</template>
-        </el-menu-item>
+        <el-sub-menu index="attendance">
+          <template #title>
+            <el-icon><Clock /></el-icon>
+            <span>考勤打卡</span>
+          </template>
+          <el-menu-item index="/attendance">
+            <el-icon><Checked /></el-icon>
+            <template #title>签到签退</template>
+          </el-menu-item>
+          <el-menu-item index="/workstation-status">
+            <el-icon><OfficeBuilding /></el-icon>
+            <template #title>工位状态</template>
+          </el-menu-item>
+          <el-menu-item v-if="userStore.isTeacher" index="/attendance-stats">
+            <el-icon><DataLine /></el-icon>
+            <template #title>考勤统计</template>
+          </el-menu-item>
+        </el-sub-menu>
         
         <el-menu-item v-if="userStore.isTeacher" index="/maintenance">
           <el-icon><Tools /></el-icon>
@@ -242,7 +256,13 @@ const handleCheckIn = async () => {
     ElMessage.success('签到成功')
     fetchTodayAttendance()
   } catch (error: any) {
-    ElMessage.error(error.response?.data?.detail || '签到失败')
+    const detail = error.response?.data?.detail
+    if (detail === '请选择工位') {
+      ElMessage.warning('您尚未绑定固定工位，请前往考勤管理页面选择工位')
+      router.push('/attendance')
+    } else {
+      ElMessage.error(detail || '签到失败')
+    }
   }
 }
 

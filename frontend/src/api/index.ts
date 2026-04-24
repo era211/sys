@@ -5,7 +5,8 @@ import type {
   Attendance, Maintenance, Notification,
   LabProfile, Teacher, ResearchDirection, ResearchAchievement,
   LabMember, TeamActivity, Server, ServerResource, ComputeTask,
-  UsageRecord, UsageStats
+  UsageRecord, UsageStats, WorkStation,
+  DailyAttendanceStats, UserAttendanceStats, WorkStationUsageStats
 } from '../types'
 
 const api = axios.create({
@@ -151,6 +152,35 @@ export const experimentApi = {
     api.delete(`/experiments/${id}`)
 }
 
+export const workstationApi = {
+  getWorkstations: (params?: { skip?: number; limit?: number; status?: string; is_active?: boolean }) => 
+    api.get<WorkStation[]>('/workstations/', { params }),
+  
+  getAvailableWorkstations: () => 
+    api.get<WorkStation[]>('/workstations/available'),
+  
+  getWorkstationsStatus: () => 
+    api.get('/workstations/status'),
+  
+  getWorkstation: (id: number) => 
+    api.get<WorkStation>(`/workstations/${id}`),
+  
+  createWorkstation: (data: any) => 
+    api.post<WorkStation>('/workstations/', data),
+  
+  updateWorkstation: (id: number, data: any) => 
+    api.put<WorkStation>(`/workstations/${id}`, data),
+  
+  deleteWorkstation: (id: number) => 
+    api.delete(`/workstations/${id}`),
+  
+  initDefaultWorkstations: () => 
+    api.post('/workstations/init-default'),
+  
+  getUsageStats: (params?: { date_from?: string; date_to?: string }) => 
+    api.get<WorkStationUsageStats[]>('/workstations/stats/usage', { params })
+}
+
 export const attendanceApi = {
   getAttendances: (params?: { skip?: number; limit?: number; user_id?: number; date_from?: string; date_to?: string }) => 
     api.get<Attendance[]>('/attendances/', { params }),
@@ -161,11 +191,29 @@ export const attendanceApi = {
   getTodayAttendance: () => 
     api.get<Attendance>('/attendances/today'),
   
-  checkIn: () => 
-    api.post<Attendance>('/attendances/check-in'),
+  getCurrentStatus: () => 
+    api.get('/attendances/current-status'),
+  
+  checkIn: (data?: { workstation_id?: number }) => 
+    api.post<Attendance>('/attendances/check-in', data || {}),
   
   checkOut: () => 
     api.post<Attendance>('/attendances/check-out'),
+  
+  forceCheckOut: (userId: number) => 
+    api.post(`/attendances/force-check-out/${userId}`),
+  
+  bindWorkstation: (workstationId: number) => 
+    api.post(`/attendances/bind-workstation/${workstationId}`),
+  
+  unbindWorkstation: () => 
+    api.post('/attendances/unbind-workstation'),
+  
+  getDailyStats: (params?: { date_from?: string; date_to?: string }) => 
+    api.get<DailyAttendanceStats[]>('/attendances/stats/daily', { params }),
+  
+  getUserStats: (params?: { date_from?: string; date_to?: string }) => 
+    api.get<UserAttendanceStats[]>('/attendances/stats/by-user', { params }),
   
   getAttendance: (id: number) => 
     api.get<Attendance>(`/attendances/${id}`)

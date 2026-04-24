@@ -88,6 +88,23 @@ export interface Experiment {
   laboratory?: Laboratory
 }
 
+export interface WorkStation {
+  id: number
+  code: string
+  name: string
+  location?: string
+  row?: number
+  col?: number
+  status: string
+  description?: string
+  current_user_id?: number
+  is_active: boolean
+  created_at: string
+  updated_at?: string
+  current_user?: User
+  bound_user?: User
+}
+
 export interface Attendance {
   id: number
   check_in_time: string
@@ -95,9 +112,40 @@ export interface Attendance {
   duration?: number
   date: string
   user_id: number
+  workstation_id?: number
   created_at: string
   updated_at?: string
   user?: User
+  workstation?: WorkStation
+}
+
+export interface DailyAttendanceStats {
+  date: string
+  total_users: number
+  checked_in: number
+  checked_out: number
+  avg_duration: number
+  total_duration: number
+}
+
+export interface UserAttendanceStats {
+  user_id: number
+  user_name: string
+  total_days: number
+  total_duration: number
+  avg_duration: number
+  late_days: number
+  early_leave_days: number
+}
+
+export interface WorkStationUsageStats {
+  workstation_id: number
+  workstation_code: string
+  workstation_name: string
+  total_uses: number
+  total_duration: number
+  avg_duration: number
+  current_user?: string
 }
 
 export interface Maintenance {
