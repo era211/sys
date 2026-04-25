@@ -72,61 +72,128 @@
     <el-card class="workstation-map-card">
       <template #header>
         <div class="card-header">
-          <span>工位布局</span>
+          <span>实验室工位布局图（8行 × 5列 = 40个工位）</span>
           <div class="legend">
             <span class="legend-item">
-              <span class="legend-color available"></span>
+              <span class="legend-icon available">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="2"/>
+                  <circle cx="12" cy="12" r="3" fill="currentColor"/>
+                </svg>
+              </span>
               空闲
             </span>
             <span class="legend-item">
-              <span class="legend-color occupied"></span>
+              <span class="legend-icon occupied">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="2"/>
+                  <path d="M12 8C13.6569 8 15 9.34315 15 11C15 12.6569 13.6569 14 12 14C10.3431 14 9 12.6569 9 11C9 9.34315 10.3431 8 12 8Z" fill="currentColor"/>
+                  <path d="M8 17C8 15.3431 9.79086 14 12 14C14.2091 14 16 15.3431 16 17V18H8V17Z" fill="currentColor"/>
+                </svg>
+              </span>
               已占用
             </span>
             <span class="legend-item">
-              <span class="legend-color maintenance"></span>
+              <span class="legend-icon maintenance">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="2"/>
+                  <path d="M14.679 7.85777L16.4142 6.12253C17.1953 5.34148 18.4616 5.34148 19.2426 6.12253C20.0237 6.90358 20.0237 8.16991 19.2426 8.95096L17.5074 10.6862M14.679 7.85777L10.1005 12.4362L9.34315 17.3906L14.2976 16.6333L18.8761 12.0548M14.679 7.85777L11.9749 5.15364M10.1005 12.4362L5.522 17.0147" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
               维护中
             </span>
           </div>
         </div>
       </template>
       
-      <div class="workstation-grid" v-loading="loading">
-        <div 
-          v-for="ws in workstations" 
-          :key="ws.id" 
-          class="workstation-item"
-          :class="getWorkstationClass(ws)"
-          @click="handleWorkstationClick(ws)"
-        >
-          <div class="workstation-code">{{ ws.code }}</div>
-          <div class="workstation-name">{{ ws.name }}</div>
-          <div class="workstation-user" v-if="ws.current_user">
-            {{ ws.current_user.name }}
+      <div class="workstation-layout" v-loading="loading">
+        <div class="lab-header">
+          <div class="lab-door">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M4 3H20V21H4V3Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M16 12C16.5523 12 17 11.5523 17 11C17 10.4477 16.5523 10 16 10C15.4477 10 15 10.4477 15 11C15 11.5523 15.4477 12 16 12Z" fill="currentColor"/>
+            </svg>
+            <span>入口</span>
           </div>
-          <el-tooltip 
-            v-if="ws.status === 'occupied' && ws.current_user"
-            :content="`使用中: ${ws.current_user.name}`"
-            placement="top"
-          >
-            <div class="workstation-badge occupied"></div>
-          </el-tooltip>
-          <el-tooltip 
-            v-else-if="ws.status === 'maintenance'"
-            content="维护中"
-            placement="top"
-          >
-            <div class="workstation-badge maintenance"></div>
-          </el-tooltip>
-          <el-tooltip 
-            v-else
-            content="空闲"
-            placement="top"
-          >
-            <div class="workstation-badge available"></div>
-          </el-tooltip>
         </div>
         
-        <el-empty v-if="workstations.length === 0 && !loading" description="暂无工位数据" />
+        <div class="workstation-grid" v-if="workstations.length > 0">
+          <template v-for="row in 8" :key="'row-' + row">
+            <div class="row-label">第{{ row }}排</div>
+            <div 
+              v-for="col in 5" 
+              :key="'cell-' + row + '-' + col"
+              class="workstation-cell"
+            >
+              <div 
+                v-if="getWorkstationByPosition(row, col) as WorkStation"
+                class="workstation-seat"
+                :class="getSeatClass(getWorkstationByPosition(row, col) as WorkStation)"
+                @click="handleWorkstationClick(getWorkstationByPosition(row, col) as WorkStation)"
+              >
+                <div class="seat-top">
+                  <div class="seat-monitor"></div>
+                </div>
+                <div class="seat-bottom">
+                  <div class="seat-chair">
+                    <div class="chair-back"></div>
+                    <div class="chair-seat"></div>
+                  </div>
+                </div>
+                <div class="seat-info">
+                  <div class="seat-code">{{ (getWorkstationByPosition(row, col) as WorkStation).code }}</div>
+                  <div class="seat-status-icon" :class="(getWorkstationByPosition(row, col) as WorkStation).status">
+                    <el-icon v-if="(getWorkstationByPosition(row, col) as WorkStation).status === 'occupied'">
+                      <User />
+                    </el-icon>
+                    <el-icon v-else-if="(getWorkstationByPosition(row, col) as WorkStation).status === 'maintenance'">
+                      <Tools />
+                    </el-icon>
+                    <el-icon v-else>
+                      <CircleCheck />
+                    </el-icon>
+                  </div>
+                </div>
+                <el-tooltip 
+                  v-if="(getWorkstationByPosition(row, col) as WorkStation).status === 'occupied' && (getWorkstationByPosition(row, col) as WorkStation).current_user"
+                  :content="`${(getWorkstationByPosition(row, col) as WorkStation).code} - 使用中: ${(getWorkstationByPosition(row, col) as WorkStation).current_user?.name}`"
+                  placement="top"
+                  :show-after="300"
+                >
+                  <div class="seat-overlay"></div>
+                </el-tooltip>
+                <el-tooltip 
+                  v-else-if="(getWorkstationByPosition(row, col) as WorkStation).status === 'maintenance'"
+                  :content="`${(getWorkstationByPosition(row, col) as WorkStation).code} - 维护中`"
+                  placement="top"
+                  :show-after="300"
+                >
+                  <div class="seat-overlay"></div>
+                </el-tooltip>
+                <el-tooltip 
+                  v-else
+                  :content="`${(getWorkstationByPosition(row, col) as WorkStation).code} - 空闲`"
+                  placement="top"
+                  :show-after="300"
+                >
+                  <div class="seat-overlay"></div>
+                </el-tooltip>
+              </div>
+              <div v-else class="workstation-cell empty">
+                <span class="empty-text">--</span>
+              </div>
+            </div>
+          </template>
+        </div>
+        
+        <div class="col-labels" v-if="workstations.length > 0">
+          <div class="col-label-spacer"></div>
+          <div v-for="col in 5" :key="'col-label-' + col" class="col-label">
+            第{{ col }}列
+          </div>
+        </div>
+        
+        <el-empty v-if="workstations.length === 0 && !loading" description="暂无工位数据，请点击'初始化工位'按钮创建40个默认工位" />
       </div>
     </el-card>
 
@@ -192,12 +259,16 @@ const selectedWorkstation = ref<WorkStation | null>(null)
 
 const isTeacher = computed(() => userStore.isTeacher)
 
-const getWorkstationClass = (ws: WorkStation) => {
+const getWorkstationByPosition = (row: number, col: number): WorkStation | undefined => {
+  return workstations.value.find(ws => ws.row === row && ws.col === col)
+}
+
+const getSeatClass = (ws: WorkStation) => {
   return {
-    'workstation-available': ws.status === 'available',
-    'workstation-occupied': ws.status === 'occupied',
-    'workstation-maintenance': ws.status === 'maintenance',
-    'workstation-inactive': !ws.is_active
+    'seat-available': ws.status === 'available',
+    'seat-occupied': ws.status === 'occupied',
+    'seat-maintenance': ws.status === 'maintenance',
+    'seat-inactive': !ws.is_active
   }
 }
 
@@ -414,139 +485,310 @@ onMounted(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  font-size: 16px;
+  font-weight: 600;
+  color: #303133;
 }
 
 .legend {
   display: flex;
-  gap: 20px;
+  gap: 24px;
 }
 
 .legend-item {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   font-size: 13px;
   color: #606266;
+  font-weight: normal;
 }
 
-.legend-color {
-  width: 12px;
-  height: 12px;
-  border-radius: 3px;
+.legend-icon {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  padding: 4px;
 }
 
-.legend-color.available {
-  background: #67c23a;
+.legend-icon svg {
+  width: 20px;
+  height: 20px;
 }
 
-.legend-color.occupied {
-  background: #e6a23c;
+.legend-icon.available {
+  background: #f0f9eb;
+  color: #67c23a;
 }
 
-.legend-color.maintenance {
-  background: #f56c6c;
+.legend-icon.occupied {
+  background: #fdf6ec;
+  color: #e6a23c;
+}
+
+.legend-icon.maintenance {
+  background: #fef0f0;
+  color: #f56c6c;
+}
+
+.workstation-layout {
+  padding: 20px;
+  background: linear-gradient(180deg, #f8f9fa 0%, #f0f2f5 100%);
+  border-radius: 12px;
+  min-height: 400px;
+}
+
+.lab-header {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 20px;
+  padding-right: 40px;
+}
+
+.lab-door {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: #909399;
+  font-size: 12px;
+}
+
+.lab-door svg {
+  width: 40px;
+  height: 40px;
+  color: #409eff;
 }
 
 .workstation-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-  gap: 16px;
-  padding: 10px 0;
+  grid-template-columns: auto repeat(5, 1fr);
+  gap: 12px;
+  align-items: center;
 }
 
-.workstation-item {
-  position: relative;
-  padding: 16px 12px;
+.row-label {
+  text-align: right;
+  padding-right: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #909399;
+  min-width: 60px;
+}
+
+.workstation-cell {
+  aspect-ratio: 1;
+  min-width: 80px;
+  min-height: 80px;
+}
+
+.workstation-cell.empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.03);
   border-radius: 8px;
-  text-align: center;
+  border: 1px dashed #dcdfe6;
+}
+
+.empty-text {
+  font-size: 12px;
+  color: #c0c4cc;
+}
+
+.workstation-seat {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
-  transition: all 0.3s;
-  border: 2px solid transparent;
+  transition: all 0.3s ease;
+  border-radius: 10px;
+  padding: 8px;
+  box-sizing: border-box;
 }
 
-.workstation-item:hover {
-  transform: translateY(-2px);
+.seat-top {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 4px;
 }
 
-.workstation-available {
+.seat-monitor {
+  width: 40px;
+  height: 24px;
+  background: linear-gradient(180deg, #606266 0%, #4a4c50 100%);
+  border-radius: 4px 4px 2px 2px;
+  position: relative;
+  border-bottom: 4px solid #303133;
+}
+
+.seat-monitor::after {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 20px;
+  height: 4px;
+  background: #606266;
+  border-radius: 2px;
+}
+
+.seat-bottom {
+  display: flex;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.seat-chair {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.chair-back {
+  width: 30px;
+  height: 16px;
+  border-radius: 4px 4px 0 0;
+  margin-bottom: 2px;
+}
+
+.chair-seat {
+  width: 36px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+.seat-info {
+  position: absolute;
+  bottom: 6px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 8px;
+}
+
+.seat-code {
+  font-size: 10px;
+  font-weight: 600;
+  color: rgba(0, 0, 0, 0.6);
+}
+
+.seat-status-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  font-size: 12px;
+}
+
+.seat-status-icon.available {
+  background: rgba(103, 194, 58, 0.2);
+  color: #67c23a;
+}
+
+.seat-status-icon.occupied {
+  background: rgba(230, 162, 60, 0.2);
+  color: #e6a23c;
+}
+
+.seat-status-icon.maintenance {
+  background: rgba(245, 108, 108, 0.2);
+  color: #f56c6c;
+}
+
+.seat-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: 10px;
+}
+
+.seat-available {
   background: linear-gradient(135deg, #f0f9eb 0%, #e1f3d8 100%);
+  border: 2px solid rgba(103, 194, 58, 0.4);
+  box-shadow: 0 2px 8px rgba(103, 194, 58, 0.15);
+}
+
+.seat-available .chair-back,
+.seat-available .chair-seat {
+  background: linear-gradient(180deg, #67c23a 0%, #529b2e 100%);
+}
+
+.seat-available:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(103, 194, 58, 0.3);
   border-color: #67c23a;
 }
 
-.workstation-available:hover {
-  box-shadow: 0 4px 12px rgba(103, 194, 58, 0.3);
+.seat-occupied {
+  background: linear-gradient(135deg, #fdf6ec 0%, #faecd8 100%);
+  border: 2px solid rgba(230, 162, 60, 0.4);
+  box-shadow: 0 2px 8px rgba(230, 162, 60, 0.15);
 }
 
-.workstation-occupied {
-  background: linear-gradient(135deg, #fdf6ec 0%, #faecd8 100%);
+.seat-occupied .chair-back,
+.seat-occupied .chair-seat {
+  background: linear-gradient(180deg, #e6a23c 0%, #c2842a 100%);
+}
+
+.seat-occupied:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(230, 162, 60, 0.3);
   border-color: #e6a23c;
 }
 
-.workstation-occupied:hover {
-  box-shadow: 0 4px 12px rgba(230, 162, 60, 0.3);
+.seat-maintenance {
+  background: linear-gradient(135deg, #fef0f0 0%, #fde2e2 100%);
+  border: 2px solid rgba(245, 108, 108, 0.4);
+  box-shadow: 0 2px 8px rgba(245, 108, 108, 0.15);
 }
 
-.workstation-maintenance {
-  background: linear-gradient(135deg, #fef0f0 0%, #fde2e2 100%);
+.seat-maintenance .chair-back,
+.seat-maintenance .chair-seat {
+  background: linear-gradient(180deg, #f56c6c 0%, #d44d4d 100%);
+}
+
+.seat-maintenance:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(245, 108, 108, 0.3);
   border-color: #f56c6c;
 }
 
-.workstation-maintenance:hover {
-  box-shadow: 0 4px 12px rgba(245, 108, 108, 0.3);
-}
-
-.workstation-inactive {
+.seat-inactive {
   opacity: 0.5;
   cursor: not-allowed;
 }
 
-.workstation-code {
-  font-size: 14px;
+.col-labels {
+  display: grid;
+  grid-template-columns: auto repeat(5, 1fr);
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.col-label-spacer {
+  min-width: 60px;
+}
+
+.col-label {
+  text-align: center;
+  font-size: 13px;
   font-weight: 600;
-  color: #303133;
-  margin-bottom: 4px;
-}
-
-.workstation-name {
-  font-size: 12px;
-  color: #606266;
-  margin-bottom: 4px;
-}
-
-.workstation-user {
-  font-size: 11px;
   color: #909399;
-  background: rgba(0, 0, 0, 0.05);
-  border-radius: 4px;
-  padding: 2px 6px;
-  margin-top: 4px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.workstation-badge {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-}
-
-.workstation-badge.available {
-  background: #67c23a;
-  box-shadow: 0 0 6px #67c23a;
-}
-
-.workstation-badge.occupied {
-  background: #e6a23c;
-  box-shadow: 0 0 6px #e6a23c;
-}
-
-.workstation-badge.maintenance {
-  background: #f56c6c;
-  box-shadow: 0 0 6px #f56c6c;
 }
 
 .dialog-actions {
