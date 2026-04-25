@@ -1,0 +1,5 @@
+backend/app/__pycache__/*
+frontend/node_modules/*
+backend/app/models/__pycache__/*
+backend/app/schemas/__pycache__/*
+backend/app/routers/__pycache__/*
