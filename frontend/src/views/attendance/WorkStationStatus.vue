@@ -117,19 +117,19 @@
           </div>
         </div>
         
-        <div class="workstation-grid" v-if="workstations.length > 0">
-          <template v-for="row in 8" :key="'row-' + row">
-            <div class="row-label">第{{ row }}排</div>
+        <div class="workstation-grid" v-if="workstationGrid.length > 0">
+          <template v-for="(row, rowIndex) in workstationGrid" :key="'row-' + rowIndex">
+            <div class="row-label">第{{ rowIndex + 1 }}排</div>
             <div 
-              v-for="col in 5" 
-              :key="'cell-' + row + '-' + col"
+              v-for="(ws, colIndex) in row" 
+              :key="'cell-' + rowIndex + '-' + colIndex"
               class="workstation-cell"
             >
               <div 
-                v-if="getWorkstationByPosition(row, col) as WorkStation"
+                v-if="ws"
                 class="workstation-seat"
-                :class="getSeatClass(getWorkstationByPosition(row, col) as WorkStation)"
-                @click="handleWorkstationClick(getWorkstationByPosition(row, col) as WorkStation)"
+                :class="getSeatClass(ws)"
+                @click="handleWorkstationClick(ws)"
               >
                 <div class="seat-top">
                   <div class="seat-monitor"></div>
@@ -141,12 +141,12 @@
                   </div>
                 </div>
                 <div class="seat-info">
-                  <div class="seat-code">{{ (getWorkstationByPosition(row, col) as WorkStation).code }}</div>
-                  <div class="seat-status-icon" :class="(getWorkstationByPosition(row, col) as WorkStation).status">
-                    <el-icon v-if="(getWorkstationByPosition(row, col) as WorkStation).status === 'occupied'">
+                  <div class="seat-code">{{ ws.code }}</div>
+                  <div class="seat-status-icon" :class="ws.status">
+                    <el-icon v-if="ws.status === 'occupied'">
                       <User />
                     </el-icon>
-                    <el-icon v-else-if="(getWorkstationByPosition(row, col) as WorkStation).status === 'maintenance'">
+                    <el-icon v-else-if="ws.status === 'maintenance'">
                       <Tools />
                     </el-icon>
                     <el-icon v-else>
@@ -155,16 +155,16 @@
                   </div>
                 </div>
                 <el-tooltip 
-                  v-if="(getWorkstationByPosition(row, col) as WorkStation).status === 'occupied' && (getWorkstationByPosition(row, col) as WorkStation).current_user"
-                  :content="`${(getWorkstationByPosition(row, col) as WorkStation).code} - 使用中: ${(getWorkstationByPosition(row, col) as WorkStation).current_user?.name}`"
+                  v-if="ws.status === 'occupied' && ws.current_user"
+                  :content="`${ws.code} - 使用中: ${ws.current_user?.name}`"
                   placement="top"
                   :show-after="300"
                 >
                   <div class="seat-overlay"></div>
                 </el-tooltip>
                 <el-tooltip 
-                  v-else-if="(getWorkstationByPosition(row, col) as WorkStation).status === 'maintenance'"
-                  :content="`${(getWorkstationByPosition(row, col) as WorkStation).code} - 维护中`"
+                  v-else-if="ws.status === 'maintenance'"
+                  :content="`${ws.code} - 维护中`"
                   placement="top"
                   :show-after="300"
                 >
@@ -172,7 +172,7 @@
                 </el-tooltip>
                 <el-tooltip 
                   v-else
-                  :content="`${(getWorkstationByPosition(row, col) as WorkStation).code} - 空闲`"
+                  :content="`${ws.code} - 空闲`"
                   placement="top"
                   :show-after="300"
                 >
@@ -186,7 +186,7 @@
           </template>
         </div>
         
-        <div class="col-labels" v-if="workstations.length > 0">
+        <div class="col-labels" v-if="workstationGrid.length > 0">
           <div class="col-label-spacer"></div>
           <div v-for="col in 5" :key="'col-label-' + col" class="col-label">
             第{{ col }}列
@@ -259,9 +259,22 @@ const selectedWorkstation = ref<WorkStation | null>(null)
 
 const isTeacher = computed(() => userStore.isTeacher)
 
-const getWorkstationByPosition = (row: number, col: number): WorkStation | undefined => {
-  return workstations.value.find(ws => ws.row === row && ws.col === col)
-}
+const workstationGrid = computed<(WorkStation | undefined)[][]>(() => {
+  const grid: (WorkStation | undefined)[][] = []
+  const rows = 8
+  const cols = 5
+  
+  for (let i = 0; i < rows; i++) {
+    const row: (WorkStation | undefined)[] = []
+    for (let j = 0; j < cols; j++) {
+      const ws = workstations.value.find(w => w.row === i + 1 && w.col === j + 1)
+      row.push(ws)
+    }
+    grid.push(row)
+  }
+  
+  return grid
+})
 
 const getSeatClass = (ws: WorkStation) => {
   return {
