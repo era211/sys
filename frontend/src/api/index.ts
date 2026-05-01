@@ -337,7 +337,7 @@ export const notificationApi = {
     api.delete(`/notifications/conference-ddl/${id}`),
   
   triggerManualCrawl: () => 
-    api.post('/api/admin/crawl-conferences')
+    api.post('/admin/crawl-conferences')
 }
 
 export const dashboardApi = {

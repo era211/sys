@@ -27,7 +27,8 @@ class User(Base):
     reservations = relationship("Reservation", back_populates="user")
     experiments = relationship("Experiment", back_populates="user")
     attendances = relationship("Attendance", back_populates="user")
-    notifications = relationship("Notification", back_populates="user")
+    notifications = relationship("Notification", back_populates="user", foreign_keys="Notification.user_id")
+    created_notifications = relationship("Notification", back_populates="creator", foreign_keys="Notification.created_by")
     bound_workstation = relationship("WorkStation", foreign_keys=[bound_workstation_id], back_populates="bound_user")
 
 class Laboratory(Base):
@@ -209,7 +210,7 @@ class Notification(Base):
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     user = relationship("User", back_populates="notifications", foreign_keys=[user_id])
-    creator = relationship("User", foreign_keys=[created_by])
+    creator = relationship("User", back_populates="created_notifications", foreign_keys=[created_by])
     conference_ddl = relationship("ConferenceDDL", back_populates="notification", uselist=False, cascade="all, delete-orphan")
 
 class ConferenceLevel(str, PyEnum):
