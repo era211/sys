@@ -125,6 +125,25 @@
           <template #title>维护管理</template>
         </el-menu-item>
         
+        <el-sub-menu index="finance">
+          <template #title>
+            <el-icon><Money /></el-icon>
+            <span>财务管理</span>
+          </template>
+          <el-menu-item index="/finance-records">
+            <el-icon><Document /></el-icon>
+            <template #title>经费记录</template>
+          </el-menu-item>
+          <el-menu-item v-if="userStore.isTeacher || userStore.isAdmin" index="/finance-stats">
+            <el-icon><DataLine /></el-icon>
+            <template #title>经费统计</template>
+          </el-menu-item>
+          <el-menu-item v-if="userStore.isTeacher || userStore.isAdmin" index="/finance-logs">
+            <el-icon><Document /></el-icon>
+            <template #title>操作日志</template>
+          </el-menu-item>
+        </el-sub-menu>
+        
         <el-menu-item index="/notifications">
           <el-badge :value="notificationStore.unreadCount" :hidden="notificationStore.unreadCount === 0" class="notification-badge">
             <el-icon><Bell /></el-icon>
@@ -204,7 +223,8 @@ import {
   Monitor, House, Management, OfficeBuilding, Cpu, User,
   Calendar, Reading, Clock, Tools, Bell, Checked, Close,
   ArrowDown, Expand, Fold, SwitchButton,
-  InfoFilled, DataLine, Document, Histogram
+  InfoFilled, DataLine, Document, Histogram,
+  Money
 } from '@element-plus/icons-vue'
 import { useUserStore, useNotificationStore } from '../stores'
 import { attendanceApi } from '../api'

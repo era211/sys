@@ -3,11 +3,11 @@
     <div class="page-header">
       <h2 class="page-title">经费记录管理</h2>
       <div class="header-actions">
-        <el-button v-if="canExport" type="success" @click="handleExport">
+        <el-button v-if="canExportRecord" type="success" @click="handleExport">
           <el-icon><Download /></el-icon>
           导出数据
         </el-button>
-        <el-button v-if="canCreate" type="primary" @click="handleAdd">
+        <el-button v-if="canCreateRecord" type="primary" @click="handleAdd">
           <el-icon><Plus /></el-icon>
           新增记录
         </el-button>
@@ -144,8 +144,8 @@
         <el-table-column label="操作" width="200" fixed="right" align="center">
           <template #default="scope">
             <el-button type="primary" link @click="handleView(scope.row)">详情</el-button>
-            <el-button v-if="canEdit" type="primary" link @click="handleEdit(scope.row)">编辑</el-button>
-            <el-button v-if="canDelete" type="danger" link @click="handleDelete(scope.row)">删除</el-button>
+            <el-button v-if="canEditRecord" type="primary" link @click="handleEdit(scope.row)">编辑</el-button>
+            <el-button v-if="canDeleteRecord" type="danger" link @click="handleDelete(scope.row)">删除</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -287,14 +287,30 @@ import {
 import { useUserStore } from '../../stores'
 import { financeRecordApi, financeCategoryApi } from '../../api'
 import type { FinanceRecord, FinanceCategory, FinanceStats } from '../../types'
-import { canCreate, canEdit, canDelete, canExport, Module } from '../../utils/permissions'
+import * as permissionUtils from '../../utils/permissions'
 
 const userStore = useUserStore()
 
-const canCreate = computed(() => userStore.userInfo?.role ? canCreate(userStore.userInfo.role, Module.FINANCE) : false)
-const canEdit = computed(() => userStore.userInfo?.role ? canEdit(userStore.userInfo.role, Module.FINANCE) : false)
-const canDelete = computed(() => userStore.userInfo?.role ? canDelete(userStore.userInfo.role, Module.FINANCE) : false)
-const canExport = computed(() => userStore.userInfo?.role ? canExport(userStore.userInfo.role, Module.FINANCE) : false)
+const canCreateRecord = computed(() => 
+  userStore.userInfo?.role 
+    ? permissionUtils.canCreate(userStore.userInfo.role, permissionUtils.Module.FINANCE) 
+    : false
+)
+const canEditRecord = computed(() => 
+  userStore.userInfo?.role 
+    ? permissionUtils.canEdit(userStore.userInfo.role, permissionUtils.Module.FINANCE) 
+    : false
+)
+const canDeleteRecord = computed(() => 
+  userStore.userInfo?.role 
+    ? permissionUtils.canDelete(userStore.userInfo.role, permissionUtils.Module.FINANCE) 
+    : false
+)
+const canExportRecord = computed(() => 
+  userStore.userInfo?.role 
+    ? permissionUtils.canExport(userStore.userInfo.role, permissionUtils.Module.FINANCE) 
+    : false
+)
 
 const loading = ref(false)
 const submitLoading = ref(false)
