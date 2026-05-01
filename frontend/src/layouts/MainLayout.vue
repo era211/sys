@@ -154,10 +154,21 @@
         </el-sub-menu>
         
         <el-menu-item index="/notifications">
-          <el-badge :value="notificationStore.unreadCount" :hidden="notificationStore.unreadCount === 0" class="notification-badge">
+          <el-badge :value="notificationStore.unreadCount" :hidden="notificationStore.unreadCount === 0" is-dot>
             <el-icon><Bell /></el-icon>
           </el-badge>
-          <template #title>通知公告</template>
+          <template #title>
+            <span>通知公告</span>
+            <el-tag 
+              v-if="notificationStore.unreadCount > 0" 
+              type="danger" 
+              size="small" 
+              effect="dark"
+              style="margin-left: 8px"
+            >
+              {{ notificationStore.unreadCount }}
+            </el-tag>
+          </template>
         </el-menu-item>
       </el-menu>
     </el-aside>
