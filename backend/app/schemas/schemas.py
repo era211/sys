@@ -1068,6 +1068,108 @@ class FinanceDailyStats(BaseModel):
     net_balance: float
     record_count: int
 
+class PaperType(str, Enum):
+    THESIS = "thesis"
+    PAPER = "paper"
+
+class PaperStatus(str, Enum):
+    DRAFT = "draft"
+    SUBMITTED = "submitted"
+    PUBLISHED = "published"
+    REJECTED = "rejected"
+
+class PaperFileBase(BaseModel):
+    filename: str
+    description: Optional[str] = None
+
+class PaperFileCreate(PaperFileBase):
+    file_path: str
+    file_size: int = 0
+    file_type: Optional[str] = None
+
+class PaperFileUpdate(BaseModel):
+    filename: Optional[str] = None
+    description: Optional[str] = None
+    is_active: Optional[bool] = None
+
+class PaperFile(PaperFileBase):
+    id: int
+    paper_id: int
+    file_path: str
+    file_size: int
+    file_type: Optional[str] = None
+    uploaded_by: int
+    is_active: bool
+    created_at: datetime
+    updated_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+class PaperBase(BaseModel):
+    title: str
+    authors: Optional[str] = None
+    paper_type: str = "paper"
+    abstract: Optional[str] = None
+    keywords: Optional[str] = None
+    publication: Optional[str] = None
+    publication_date: Optional[date] = None
+    journal: Optional[str] = None
+    volume: Optional[str] = None
+    issue: Optional[str] = None
+    pages: Optional[str] = None
+    doi: Optional[str] = None
+    student_id: Optional[int] = None
+    advisor_id: Optional[int] = None
+    lab_profile_id: Optional[int] = None
+    status: str = "draft"
+
+class PaperCreate(PaperBase):
+    pass
+
+class PaperUpdate(BaseModel):
+    title: Optional[str] = None
+    authors: Optional[str] = None
+    paper_type: Optional[str] = None
+    abstract: Optional[str] = None
+    keywords: Optional[str] = None
+    publication: Optional[str] = None
+    publication_date: Optional[date] = None
+    journal: Optional[str] = None
+    volume: Optional[str] = None
+    issue: Optional[str] = None
+    pages: Optional[str] = None
+    doi: Optional[str] = None
+    student_id: Optional[int] = None
+    advisor_id: Optional[int] = None
+    lab_profile_id: Optional[int] = None
+    status: Optional[str] = None
+    is_active: Optional[bool] = None
+
+class Paper(PaperBase):
+    id: int
+    is_active: bool
+    created_by: int
+    created_at: datetime
+    updated_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+class PaperDetail(Paper):
+    files: List[PaperFile] = []
+    student: Optional[User] = None
+    advisor: Optional[User] = None
+    creator: Optional[User] = None
+
+class PaperStats(BaseModel):
+    total_papers: int = 0
+    thesis_count: int = 0
+    paper_count: int = 0
+    draft_count: int = 0
+    submitted_count: int = 0
+    published_count: int = 0
+
 FinanceCategory.model_rebuild()
 FinanceRecord.model_rebuild()
 FinanceOperationLog.model_rebuild()

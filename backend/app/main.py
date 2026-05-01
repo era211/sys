@@ -4,7 +4,7 @@ from fastapi.staticfiles import StaticFiles
 from app.routers import items, auth, users, laboratories, devices, reservations, experiments, attendances, maintenances, notifications, dashboard
 from app.routers import lab_profiles, teachers, research_directions, research_achievements, lab_members, team_activities
 from app.routers import servers, compute_tasks, usage_records, uploads, workstations
-from app.routers import finance_categories, finance_records, finance_logs
+from app.routers import finance_categories, finance_records, finance_logs, papers
 from app.database import engine, Base
 from app.models.models import User, WorkStation
 from app.database import SessionLocal
@@ -133,6 +133,7 @@ app.include_router(workstations.router, prefix="/api/workstations", tags=["工�
 app.include_router(finance_categories.router, prefix="/api/finance/categories", tags=["财务管理-类别"])
 app.include_router(finance_records.router, prefix="/api/finance/records", tags=["财务管理-记录"])
 app.include_router(finance_logs.router, prefix="/api/finance/logs", tags=["财务管理-操作日志"])
+app.include_router(papers.router, prefix="/api/papers", tags=["论文管理"])
 
 @app.get("/")
 def read_root():

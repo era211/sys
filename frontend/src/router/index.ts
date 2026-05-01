@@ -159,6 +159,12 @@ const routes: RouteRecordRaw[] = [
         meta: { title: '操作日志', requiresTeacher: true }
       },
       {
+        path: 'papers',
+        name: 'Papers',
+        component: () => import('../views/papers/PaperList.vue'),
+        meta: { title: '学生论文管理' }
+      },
+      {
         path: 'notifications',
         name: 'Notifications',
         component: () => import('../views/notifications/NotificationList.vue'),

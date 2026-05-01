@@ -10,7 +10,8 @@ import type {
   FinanceCategory, FinanceCategoryCreate, FinanceCategoryUpdate,
   FinanceRecord, FinanceRecordCreate, FinanceRecordUpdate,
   FinanceOperationLog, FinanceStats, FinanceCategoryStats,
-  FinanceMonthlyStats, FinanceDailyStats
+  FinanceMonthlyStats, FinanceDailyStats,
+  Paper, PaperCreate, PaperUpdate, PaperFile, PaperStats
 } from '../types'
 
 const api = axios.create({
@@ -577,6 +578,61 @@ export const financeLogApi = {
     limit?: number;
   }) =>
     api.get('/finance/logs/stats/users', { params })
+}
+
+export const paperApi = {
+  getPapers: (params?: {
+    skip?: number;
+    limit?: number;
+    paper_type?: string;
+    status?: string;
+    student_id?: number;
+    advisor_id?: number;
+    lab_profile_id?: number;
+    date_from?: string;
+    date_to?: string;
+    keyword?: string;
+    sort_by?: string;
+    sort_order?: string;
+  }) =>
+    api.get<Paper[]>('/papers/', { params }),
+
+  getPaper: (id: number) =>
+    api.get<Paper>(`/papers/${id}`),
+
+  createPaper: (data: PaperCreate) =>
+    api.post<Paper>('/papers/', data),
+
+  updatePaper: (id: number, data: PaperUpdate) =>
+    api.put<Paper>(`/papers/${id}`, data),
+
+  deletePaper: (id: number) =>
+    api.delete(`/papers/${id}`),
+
+  uploadFile: (paperId: number, file: File, description?: string) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    if (description) {
+      formData.append('description', description);
+    }
+    return api.post<PaperFile>(`/papers/${paperId}/upload`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    });
+  },
+
+  downloadFile: (fileId: number) =>
+    api.get(`/papers/files/${fileId}/download`, {
+      responseType: 'blob'
+    }),
+
+  deleteFile: (fileId: number) =>
+    api.delete(`/papers/files/${fileId}`),
+
+  getStats: (params?: {
+    paper_type?: string;
+    lab_profile_id?: number;
+  }) =>
+    api.get<PaperStats>('/papers/stats/summary', { params })
 }
 
 export default api

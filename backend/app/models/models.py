@@ -1,3 +1,4 @@
+from enum import Enum as PyEnum
 from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Text, Float, Boolean, Date
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
@@ -560,3 +561,62 @@ class FinanceOperationLog(Base):
 
     record = relationship("FinanceRecord", back_populates="logs")
     user = relationship("User")
+
+class PaperType(str, PyEnum):
+    THESIS = "thesis"
+    PAPER = "paper"
+
+class PaperStatus(str, PyEnum):
+    DRAFT = "draft"
+    SUBMITTED = "submitted"
+    PUBLISHED = "published"
+    REJECTED = "rejected"
+
+class Paper(Base):
+    __tablename__ = "papers"
+
+    id = Column(Integer, primary_key=True, index=True)
+    title = Column(String(500), nullable=False)
+    authors = Column(String(500), nullable=True)
+    paper_type = Column(String(20), nullable=False, default="paper")
+    abstract = Column(Text, nullable=True)
+    keywords = Column(String(500), nullable=True)
+    publication = Column(String(300), nullable=True)
+    publication_date = Column(Date, nullable=True)
+    journal = Column(String(300), nullable=True)
+    volume = Column(String(50), nullable=True)
+    issue = Column(String(50), nullable=True)
+    pages = Column(String(50), nullable=True)
+    doi = Column(String(200), nullable=True)
+    student_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    advisor_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    lab_profile_id = Column(Integer, ForeignKey("lab_profiles.id"), nullable=True)
+    status = Column(String(20), default="draft")
+    is_active = Column(Boolean, default=True)
+    created_by = Column(Integer, ForeignKey("users.id"), nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+    files = relationship("PaperFile", back_populates="paper", cascade="all, delete-orphan")
+    student = relationship("User", foreign_keys=[student_id])
+    advisor = relationship("User", foreign_keys=[advisor_id])
+    creator = relationship("User", foreign_keys=[created_by])
+    lab_profile = relationship("LabProfile")
+
+class PaperFile(Base):
+    __tablename__ = "paper_files"
+
+    id = Column(Integer, primary_key=True, index=True)
+    paper_id = Column(Integer, ForeignKey("papers.id"), nullable=False)
+    filename = Column(String(500), nullable=False)
+    file_path = Column(String(500), nullable=False)
+    file_size = Column(Integer, default=0)
+    file_type = Column(String(100), nullable=True)
+    description = Column(String(500), nullable=True)
+    uploaded_by = Column(Integer, ForeignKey("users.id"), nullable=False)
+    is_active = Column(Boolean, default=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+    paper = relationship("Paper", back_populates="files")
+    uploader = relationship("User", foreign_keys=[uploaded_by])

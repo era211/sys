@@ -125,6 +125,11 @@
           <template #title>维护管理</template>
         </el-menu-item>
         
+        <el-menu-item index="/papers">
+          <el-icon><Notebook /></el-icon>
+          <template #title>学生论文管理</template>
+        </el-menu-item>
+        
         <el-sub-menu index="finance">
           <template #title>
             <el-icon><Money /></el-icon>
@@ -228,7 +233,7 @@ import {
   Calendar, Reading, Clock, Tools, Bell, Checked, Close,
   ArrowDown, Expand, Fold, SwitchButton,
   InfoFilled, DataLine, Document, Histogram,
-  Money, FolderOpened
+  Money, FolderOpened, Notebook
 } from '@element-plus/icons-vue'
 import { useUserStore, useNotificationStore } from '../stores'
 import { attendanceApi } from '../api'

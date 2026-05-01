@@ -610,3 +610,97 @@ export interface FinanceDailyStats {
   net_balance: number
   record_count: number
 }
+
+export type PaperType = 'thesis' | 'paper'
+
+export type PaperStatus = 'draft' | 'submitted' | 'published' | 'rejected'
+
+export interface PaperFile {
+  id: number
+  paper_id: number
+  filename: string
+  file_path: string
+  file_size: number
+  file_type?: string
+  description?: string
+  uploaded_by: number
+  is_active: boolean
+  created_at: string
+  updated_at?: string
+}
+
+export interface Paper {
+  id: number
+  title: string
+  authors?: string
+  paper_type: PaperType
+  abstract?: string
+  keywords?: string
+  publication?: string
+  publication_date?: string
+  journal?: string
+  volume?: string
+  issue?: string
+  pages?: string
+  doi?: string
+  student_id?: number
+  advisor_id?: number
+  lab_profile_id?: number
+  status: PaperStatus
+  is_active: boolean
+  created_by: number
+  created_at: string
+  updated_at?: string
+  files?: PaperFile[]
+  student?: User
+  advisor?: User
+  creator?: User
+}
+
+export interface PaperCreate {
+  title: string
+  authors?: string
+  paper_type?: PaperType
+  abstract?: string
+  keywords?: string
+  publication?: string
+  publication_date?: string
+  journal?: string
+  volume?: string
+  issue?: string
+  pages?: string
+  doi?: string
+  student_id?: number
+  advisor_id?: number
+  lab_profile_id?: number
+  status?: PaperStatus
+}
+
+export interface PaperUpdate {
+  title?: string
+  authors?: string
+  paper_type?: PaperType
+  abstract?: string
+  keywords?: string
+  publication?: string
+  publication_date?: string
+  journal?: string
+  volume?: string
+  issue?: string
+  pages?: string
+  doi?: string
+  student_id?: number
+  advisor_id?: number
+  lab_profile_id?: number
+  status?: PaperStatus
+  is_active?: boolean
+}
+
+export interface PaperStats {
+  total_papers: number
+  thesis_count: number
+  paper_count: number
+  draft_count: number
+  submitted_count: number
+  published_count: number
+}

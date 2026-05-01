@@ -12,7 +12,8 @@ export enum Module {
   RESERVATIONS = 'reservations',
   EXPERIMENTS = 'experiments',
   ATTENDANCE = 'attendance',
-  MAINTENANCE = 'maintenance'
+  MAINTENANCE = 'maintenance',
+  PAPERS = 'papers'
 }
 
 export enum Permission {
@@ -39,7 +40,8 @@ export const ROLE_PERMISSIONS: RolePermissions = {
     [Module.RESERVATIONS]: [Permission.VIEW, Permission.CREATE, Permission.EDIT, Permission.DELETE, Permission.APPROVE],
     [Module.EXPERIMENTS]: [Permission.VIEW, Permission.CREATE, Permission.EDIT, Permission.DELETE],
     [Module.ATTENDANCE]: [Permission.VIEW, Permission.CREATE, Permission.EDIT, Permission.DELETE, Permission.EXPORT],
-    [Module.MAINTENANCE]: [Permission.VIEW, Permission.CREATE, Permission.EDIT, Permission.DELETE]
+    [Module.MAINTENANCE]: [Permission.VIEW, Permission.CREATE, Permission.EDIT, Permission.DELETE],
+    [Module.PAPERS]: [Permission.VIEW, Permission.CREATE, Permission.EDIT, Permission.DELETE]
   },
   [Role.TEACHER]: {
     [Module.FINANCE]: [Permission.VIEW, Permission.CREATE, Permission.EDIT, Permission.DELETE, Permission.EXPORT],
@@ -49,7 +51,8 @@ export const ROLE_PERMISSIONS: RolePermissions = {
     [Module.RESERVATIONS]: [Permission.VIEW, Permission.CREATE, Permission.EDIT, Permission.APPROVE],
     [Module.EXPERIMENTS]: [Permission.VIEW, Permission.CREATE, Permission.EDIT, Permission.DELETE],
     [Module.ATTENDANCE]: [Permission.VIEW, Permission.CREATE, Permission.EDIT, Permission.EXPORT],
-    [Module.MAINTENANCE]: [Permission.VIEW, Permission.CREATE, Permission.EDIT, Permission.DELETE]
+    [Module.MAINTENANCE]: [Permission.VIEW, Permission.CREATE, Permission.EDIT, Permission.DELETE],
+    [Module.PAPERS]: [Permission.VIEW, Permission.CREATE, Permission.EDIT, Permission.DELETE]
   },
   [Role.STUDENT]: {
     [Module.FINANCE]: [Permission.VIEW],
@@ -59,7 +62,8 @@ export const ROLE_PERMISSIONS: RolePermissions = {
     [Module.RESERVATIONS]: [Permission.VIEW, Permission.CREATE, Permission.EDIT],
     [Module.EXPERIMENTS]: [Permission.VIEW, Permission.CREATE, Permission.EDIT],
     [Module.ATTENDANCE]: [Permission.VIEW],
-    [Module.MAINTENANCE]: [Permission.VIEW]
+    [Module.MAINTENANCE]: [Permission.VIEW],
+    [Module.PAPERS]: [Permission.VIEW]
   }
 }
 
