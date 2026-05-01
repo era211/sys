@@ -6,7 +6,11 @@ import type {
   LabProfile, Teacher, ResearchDirection, ResearchAchievement,
   LabMember, TeamActivity, Server, ServerResource, ComputeTask,
   UsageRecord, UsageStats, WorkStation,
-  DailyAttendanceStats, UserAttendanceStats, WorkStationUsageStats
+  DailyAttendanceStats, UserAttendanceStats, WorkStationUsageStats,
+  FinanceCategory, FinanceCategoryCreate, FinanceCategoryUpdate,
+  FinanceRecord, FinanceRecordCreate, FinanceRecordUpdate,
+  FinanceOperationLog, FinanceStats, FinanceCategoryStats,
+  FinanceMonthlyStats, FinanceDailyStats
 } from '../types'
 
 const api = axios.create({
@@ -458,6 +462,121 @@ export const usageRecordApi = {
     date_to?: string;
   }) => 
     api.get<UsageStats>('/usage-records/stats/summary', { params })
+}
+
+export const financeCategoryApi = {
+  getCategories: (params?: {
+    skip?: number;
+    limit?: number;
+    type?: string;
+    is_active?: boolean;
+  }) =>
+    api.get<FinanceCategory[]>('/finance/categories/', { params }),
+
+  getCategoriesTree: (params?: { type?: string }) =>
+    api.get<FinanceCategory[]>('/finance/categories/tree', { params }),
+
+  getCategory: (id: number) =>
+    api.get<FinanceCategory>(`/finance/categories/${id}`),
+
+  createCategory: (data: FinanceCategoryCreate) =>
+    api.post<FinanceCategory>('/finance/categories/', data),
+
+  updateCategory: (id: number, data: FinanceCategoryUpdate) =>
+    api.put<FinanceCategory>(`/finance/categories/${id}`, data),
+
+  deleteCategory: (id: number) =>
+    api.delete(`/finance/categories/${id}`),
+
+  initDefaultCategories: () =>
+    api.post('/finance/categories/init-default')
+}
+
+export const financeRecordApi = {
+  getRecords: (params?: {
+    skip?: number;
+    limit?: number;
+    type?: string;
+    category_id?: number;
+    date_from?: string;
+    date_to?: string;
+    is_approved?: boolean;
+    laboratory_id?: number;
+    sort_by?: string;
+    sort_order?: string;
+  }) =>
+    api.get<FinanceRecord[]>('/finance/records/', { params }),
+
+  getRecord: (id: number) =>
+    api.get<FinanceRecord>(`/finance/records/${id}`),
+
+  createRecord: (data: FinanceRecordCreate) =>
+    api.post<FinanceRecord>('/finance/records/', data),
+
+  updateRecord: (id: number, data: FinanceRecordUpdate) =>
+    api.put<FinanceRecord>(`/finance/records/${id}`, data),
+
+  deleteRecord: (id: number) =>
+    api.delete(`/finance/records/${id}`),
+
+  getStatsSummary: (params?: {
+    date_from?: string;
+    date_to?: string;
+    category_id?: number;
+  }) =>
+    api.get<FinanceStats>('/finance/records/stats/summary', { params }),
+
+  getStatsByCategory: (params?: {
+    date_from?: string;
+    date_to?: string;
+    type?: string;
+  }) =>
+    api.get<FinanceCategoryStats[]>('/finance/records/stats/by-category', { params }),
+
+  getStatsMonthly: (params?: { year?: number }) =>
+    api.get<FinanceMonthlyStats[]>('/finance/records/stats/monthly', { params }),
+
+  getStatsDaily: (params?: {
+    date_from?: string;
+    date_to?: string;
+  }) =>
+    api.get<FinanceDailyStats[]>('/finance/records/stats/daily', { params })
+}
+
+export const financeLogApi = {
+  getLogs: (params?: {
+    skip?: number;
+    limit?: number;
+    action?: string;
+    user_id?: number;
+    user_role?: string;
+    record_id?: number;
+    date_from?: string;
+    date_to?: string;
+  }) =>
+    api.get<FinanceOperationLog[]>('/finance/logs/', { params }),
+
+  getLog: (id: number) =>
+    api.get<FinanceOperationLog>(`/finance/logs/${id}`),
+
+  getLogsByRecord: (recordId: number, params?: {
+    skip?: number;
+    limit?: number;
+  }) =>
+    api.get<FinanceOperationLog[]>(`/finance/logs/record/${recordId}`, { params }),
+
+  getActionStats: (params?: {
+    date_from?: string;
+    date_to?: string;
+  }) =>
+    api.get('/finance/logs/stats/actions', { params }),
+
+  getUserStats: (params?: {
+    date_from?: string;
+    date_to?: string;
+    limit?: number;
+  }) =>
+    api.get('/finance/logs/stats/users', { params })
 }
 
 export default api

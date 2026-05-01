@@ -495,3 +495,68 @@ class UsageRecord(Base):
     server = relationship("Server", back_populates="usage_records")
     user = relationship("User")
     task = relationship("ComputeTask")
+
+class FinanceCategory(Base):
+    __tablename__ = "finance_categories"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String(100), nullable=False)
+    code = Column(String(50), unique=True, nullable=False, index=True)
+    type = Column(String(20), nullable=False)
+    description = Column(Text, nullable=True)
+    parent_id = Column(Integer, ForeignKey("finance_categories.id"), nullable=True)
+    sort_order = Column(Integer, default=0)
+    is_active = Column(Boolean, default=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+    parent = relationship("FinanceCategory", remote_side=[id], backref="children")
+    records = relationship("FinanceRecord", back_populates="category")
+
+class FinanceRecord(Base):
+    __tablename__ = "finance_records"
+
+    id = Column(Integer, primary_key=True, index=True)
+    record_no = Column(String(50), unique=True, nullable=False, index=True)
+    type = Column(String(20), nullable=False)
+    amount = Column(Float, nullable=False)
+    balance = Column(Float, default=0)
+    category_id = Column(Integer, ForeignKey("finance_categories.id"), nullable=False)
+    date = Column(Date, nullable=False, index=True)
+    description = Column(Text, nullable=True)
+    operator = Column(String(100), nullable=True)
+    payment_method = Column(String(50), nullable=True)
+    invoice_no = Column(String(100), nullable=True)
+    remark = Column(Text, nullable=True)
+    is_approved = Column(Boolean, default=True)
+    approved_by = Column(Integer, ForeignKey("users.id"), nullable=True)
+    approved_at = Column(DateTime(timezone=True), nullable=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    laboratory_id = Column(Integer, ForeignKey("laboratories.id"), nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+    category = relationship("FinanceCategory", back_populates="records")
+    user = relationship("User", foreign_keys=[user_id])
+    approved_user = relationship("User", foreign_keys=[approved_by])
+    laboratory = relationship("Laboratory")
+    logs = relationship("FinanceOperationLog", back_populates="record")
+
+class FinanceOperationLog(Base):
+    __tablename__ = "finance_operation_logs"
+
+    id = Column(Integer, primary_key=True, index=True)
+    record_id = Column(Integer, ForeignKey("finance_records.id"), nullable=True)
+    action = Column(String(50), nullable=False)
+    action_details = Column(Text, nullable=True)
+    old_value = Column(Text, nullable=True)
+    new_value = Column(Text, nullable=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    user_name = Column(String(100), nullable=True)
+    user_role = Column(String(20), nullable=True)
+    ip_address = Column(String(50), nullable=True)
+    user_agent = Column(String(500), nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    record = relationship("FinanceRecord", back_populates="logs")
+    user = relationship("User")

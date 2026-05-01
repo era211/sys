@@ -935,3 +935,139 @@ class ServerDetail(Server):
 class TaskDetail(ComputeTask):
     user: Optional[User] = None
     server: Optional[Server] = None
+
+class FinanceRecordType(str, Enum):
+    INCOME = "income"
+    EXPENSE = "expense"
+
+class FinanceCategoryBase(BaseModel):
+    name: str
+    code: str
+    type: str
+    description: Optional[str] = None
+    parent_id: Optional[int] = None
+    sort_order: int = 0
+    is_active: bool = True
+
+class FinanceCategoryCreate(FinanceCategoryBase):
+    pass
+
+class FinanceCategoryUpdate(BaseModel):
+    name: Optional[str] = None
+    code: Optional[str] = None
+    type: Optional[str] = None
+    description: Optional[str] = None
+    parent_id: Optional[int] = None
+    sort_order: Optional[int] = None
+    is_active: Optional[bool] = None
+
+class FinanceCategory(FinanceCategoryBase):
+    id: int
+    created_at: datetime
+    updated_at: Optional[datetime] = None
+    parent: Optional['FinanceCategory'] = None
+    children: List['FinanceCategory'] = []
+
+    class Config:
+        from_attributes = True
+
+class FinanceRecordBase(BaseModel):
+    type: str
+    amount: float
+    category_id: int
+    date: date
+    description: Optional[str] = None
+    operator: Optional[str] = None
+    payment_method: Optional[str] = None
+    invoice_no: Optional[str] = None
+    remark: Optional[str] = None
+    laboratory_id: Optional[int] = None
+
+class FinanceRecordCreate(FinanceRecordBase):
+    pass
+
+class FinanceRecordUpdate(BaseModel):
+    type: Optional[str] = None
+    amount: Optional[float] = None
+    category_id: Optional[int] = None
+    date: Optional[date] = None
+    description: Optional[str] = None
+    operator: Optional[str] = None
+    payment_method: Optional[str] = None
+    invoice_no: Optional[str] = None
+    remark: Optional[str] = None
+    is_approved: Optional[bool] = None
+    laboratory_id: Optional[int] = None
+
+class FinanceRecord(FinanceRecordBase):
+    id: int
+    record_no: str
+    balance: float
+    is_approved: bool
+    approved_by: Optional[int] = None
+    approved_at: Optional[datetime] = None
+    user_id: int
+    created_at: datetime
+    updated_at: Optional[datetime] = None
+    category: Optional[FinanceCategory] = None
+    user: Optional[User] = None
+    approved_user: Optional[User] = None
+    laboratory: Optional[Laboratory] = None
+
+    class Config:
+        from_attributes = True
+
+class FinanceOperationLogBase(BaseModel):
+    record_id: Optional[int] = None
+    action: str
+    action_details: Optional[str] = None
+    old_value: Optional[str] = None
+    new_value: Optional[str] = None
+
+class FinanceOperationLog(FinanceOperationLogBase):
+    id: int
+    user_id: int
+    user_name: Optional[str] = None
+    user_role: Optional[str] = None
+    ip_address: Optional[str] = None
+    user_agent: Optional[str] = None
+    created_at: datetime
+    user: Optional[User] = None
+    record: Optional[FinanceRecord] = None
+
+    class Config:
+        from_attributes = True
+
+class FinanceStats(BaseModel):
+    total_income: float = 0.0
+    total_expense: float = 0.0
+    net_balance: float = 0.0
+    total_records: int = 0
+    income_count: int = 0
+    expense_count: int = 0
+
+class FinanceCategoryStats(BaseModel):
+    category_id: int
+    category_name: str
+    category_code: str
+    type: str
+    total_amount: float
+    record_count: int
+
+class FinanceMonthlyStats(BaseModel):
+    month: str
+    total_income: float
+    total_expense: float
+    net_balance: float
+    record_count: int
+
+class FinanceDailyStats(BaseModel):
+    date: date
+    total_income: float
+    total_expense: float
+    net_balance: float
+    record_count: int
+
+FinanceCategory.model_rebuild()
+FinanceRecord.model_rebuild()
+FinanceOperationLog.model_rebuild()

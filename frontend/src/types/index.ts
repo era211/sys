@@ -469,3 +469,144 @@ export interface UsageStats {
   avg_memory_percent: number
   avg_gpu_percent: number
 }
+
+export type FinanceRecordType = 'income' | 'expense'
+
+export interface FinanceCategory {
+  id: number
+  name: string
+  code: string
+  type: FinanceRecordType
+  description?: string
+  parent_id?: number
+  sort_order: number
+  is_active: boolean
+  created_at: string
+  updated_at?: string
+  parent?: FinanceCategory
+  children: FinanceCategory[]
+}
+
+export interface FinanceCategoryCreate {
+  name: string
+  code: string
+  type: FinanceRecordType
+  description?: string
+  parent_id?: number
+  sort_order?: number
+  is_active?: boolean
+}
+
+export interface FinanceCategoryUpdate {
+  name?: string
+  code?: string
+  type?: FinanceRecordType
+  description?: string
+  parent_id?: number
+  sort_order?: number
+  is_active?: boolean
+}
+
+export interface FinanceRecord {
+  id: number
+  record_no: string
+  type: FinanceRecordType
+  amount: number
+  balance: number
+  category_id: number
+  date: string
+  description?: string
+  operator?: string
+  payment_method?: string
+  invoice_no?: string
+  remark?: string
+  is_approved: boolean
+  approved_by?: number
+  approved_at?: string
+  user_id: number
+  laboratory_id?: number
+  created_at: string
+  updated_at?: string
+  category?: FinanceCategory
+  user?: User
+  approved_user?: User
+  laboratory?: Laboratory
+}
+
+export interface FinanceRecordCreate {
+  type: FinanceRecordType
+  amount: number
+  category_id: number
+  date: string
+  description?: string
+  operator?: string
+  payment_method?: string
+  invoice_no?: string
+  remark?: string
+  laboratory_id?: number
+}
+
+export interface FinanceRecordUpdate {
+  type?: FinanceRecordType
+  amount?: number
+  category_id?: number
+  date?: string
+  description?: string
+  operator?: string
+  payment_method?: string
+  invoice_no?: string
+  remark?: string
+  is_approved?: boolean
+  laboratory_id?: number
+}
+
+export interface FinanceOperationLog {
+  id: number
+  record_id?: number
+  action: string
+  action_details?: string
+  old_value?: string
+  new_value?: string
+  user_id: number
+  user_name?: string
+  user_role?: string
+  ip_address?: string
+  user_agent?: string
+  created_at: string
+  user?: User
+  record?: FinanceRecord
+}
+
+export interface FinanceStats {
+  total_income: number
+  total_expense: number
+  net_balance: number
+  total_records: number
+  income_count: number
+  expense_count: number
+}
+
+export interface FinanceCategoryStats {
+  category_id: number
+  category_name: string
+  category_code: string
+  type: FinanceRecordType
+  total_amount: number
+  record_count: number
+}
+
+export interface FinanceMonthlyStats {
+  month: string
+  total_income: number
+  total_expense: number
+  net_balance: number
+  record_count: number
+}
+
+export interface FinanceDailyStats {
+  date: string
+  total_income: number
+  total_expense: number
+  net_balance: number
+  record_count: number
+}

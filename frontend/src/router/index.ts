@@ -135,6 +135,24 @@ const routes: RouteRecordRaw[] = [
         meta: { title: '维护管理', requiresTeacher: true }
       },
       {
+        path: 'finance-records',
+        name: 'FinanceRecords',
+        component: () => import('../views/finance/FinanceRecordList.vue'),
+        meta: { title: '经费记录' }
+      },
+      {
+        path: 'finance-stats',
+        name: 'FinanceStats',
+        component: () => import('../views/finance/FinanceStats.vue'),
+        meta: { title: '经费统计', requiresTeacher: true }
+      },
+      {
+        path: 'finance-logs',
+        name: 'FinanceLogs',
+        component: () => import('../views/finance/FinanceLogList.vue'),
+        meta: { title: '操作日志', requiresTeacher: true }
+      },
+      {
         path: 'notifications',
         name: 'Notifications',
         component: () => import('../views/notifications/NotificationList.vue'),
