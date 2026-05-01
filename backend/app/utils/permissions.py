@@ -17,6 +17,7 @@ class Module(str, Enum):
     ATTENDANCE = "attendance"
     MAINTENANCE = "maintenance"
     PAPERS = "papers"
+    NOTIFICATIONS = "notifications"
 
 class Permission(str, Enum):
     VIEW = "view"
@@ -42,6 +43,7 @@ ROLE_PERMISSIONS: Dict[Role, Dict[Module, Set[Permission]]] = {
         Module.ATTENDANCE: {Permission.VIEW, Permission.CREATE, Permission.EDIT, Permission.DELETE, Permission.EXPORT},
         Module.MAINTENANCE: {Permission.VIEW, Permission.CREATE, Permission.EDIT, Permission.DELETE},
         Module.PAPERS: {Permission.VIEW, Permission.CREATE, Permission.EDIT, Permission.DELETE},
+        Module.NOTIFICATIONS: {Permission.VIEW, Permission.CREATE, Permission.EDIT, Permission.DELETE},
     },
     Role.TEACHER: {
         Module.FINANCE: {Permission.VIEW, Permission.CREATE, Permission.EDIT, Permission.DELETE, Permission.EXPORT},
@@ -53,6 +55,7 @@ ROLE_PERMISSIONS: Dict[Role, Dict[Module, Set[Permission]]] = {
         Module.ATTENDANCE: {Permission.VIEW, Permission.CREATE, Permission.EDIT, Permission.EXPORT},
         Module.MAINTENANCE: {Permission.VIEW, Permission.CREATE, Permission.EDIT, Permission.DELETE},
         Module.PAPERS: {Permission.VIEW, Permission.CREATE, Permission.EDIT, Permission.DELETE},
+        Module.NOTIFICATIONS: {Permission.VIEW, Permission.CREATE, Permission.EDIT, Permission.DELETE},
     },
     Role.STUDENT: {
         Module.FINANCE: {Permission.VIEW},
@@ -64,6 +67,7 @@ ROLE_PERMISSIONS: Dict[Role, Dict[Module, Set[Permission]]] = {
         Module.ATTENDANCE: {Permission.VIEW},
         Module.MAINTENANCE: {Permission.VIEW},
         Module.PAPERS: {Permission.VIEW},
+        Module.NOTIFICATIONS: {Permission.VIEW},
     },
 }
 

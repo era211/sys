@@ -11,7 +11,8 @@ import type {
   FinanceRecord, FinanceRecordCreate, FinanceRecordUpdate,
   FinanceOperationLog, FinanceStats, FinanceCategoryStats,
   FinanceMonthlyStats, FinanceDailyStats,
-  Paper, PaperCreate, PaperUpdate, PaperFile, PaperStats
+  Paper, PaperCreate, PaperUpdate, PaperFile, PaperStats,
+  ConferenceDDL, ConferenceDDLCreate, NotificationWithConferenceDDL, NotificationTypesResponse
 } from '../types'
 
 const api = axios.create({
@@ -242,14 +243,49 @@ export const maintenanceApi = {
 }
 
 export const notificationApi = {
-  getNotifications: (params?: { skip?: number; limit?: number; is_read?: boolean; type?: string }) => 
+  getNotifications: (params?: { 
+    skip?: number; 
+    limit?: number; 
+    is_read?: boolean; 
+    type?: string;
+    source?: string;
+    sort_by?: string;
+    sort_order?: string;
+    keyword?: string;
+    date_from?: string;
+    date_to?: string;
+  }) => 
     api.get<Notification[]>('/notifications/', { params }),
   
   getUnreadCount: () => 
     api.get<{ count: number }>('/notifications/unread-count'),
   
+  getNotificationTypes: () => 
+    api.get<NotificationTypesResponse>('/notifications/types'),
+  
   getNotification: (id: number) => 
-    api.get<Notification>(`/notifications/${id}`),
+    api.get<NotificationWithConferenceDDL>(`/notifications/${id}`),
+  
+  createNotification: (data: { 
+    title: string; 
+    content?: string; 
+    type?: string;
+    source?: string;
+    priority?: number;
+    expires_at?: string;
+    user_id?: number;
+  }) => 
+    api.post<Notification>('/notifications/', data),
+  
+  updateNotification: (id: number, data: {
+    title?: string;
+    content?: string;
+    type?: string;
+    priority?: number;
+    expires_at?: string;
+    is_read?: boolean;
+  }) => 
+    api.put<Notification>(`/notifications/${id}`, data),
   
   markAsRead: (id: number) => 
     api.put<Notification>(`/notifications/${id}/read`),
@@ -258,7 +294,50 @@ export const notificationApi = {
     api.put('/notifications/read-all'),
   
   deleteNotification: (id: number) => 
-    api.delete(`/notifications/${id}`)
+    api.delete(`/notifications/${id}`),
+  
+  getConferenceDDLs: (params?: {
+    skip?: number;
+    limit?: number;
+    level?: string;
+    is_expired?: boolean;
+    sort_by?: string;
+    sort_order?: string;
+    keyword?: string;
+  }) => 
+    api.get<ConferenceDDL[]>('/notifications/conference-ddl/', { params }),
+  
+  getUpcomingConferenceDDLs: (days?: number) => 
+    api.get<ConferenceDDL[]>('/notifications/conference-ddl/upcoming', { params: { days } }),
+  
+  getConferenceDDL: (id: number) => 
+    api.get<ConferenceDDL>(`/notifications/conference-ddl/${id}`),
+  
+  createConferenceDDL: (data: ConferenceDDLCreate) => 
+    api.post<ConferenceDDL>('/notifications/conference-ddl/', data),
+  
+  updateConferenceDDL: (id: number, data: {
+    conference_name?: string;
+    conference_name_en?: string;
+    level?: string;
+    deadline_date?: string;
+    notification_date?: string;
+    conference_date?: string;
+    location?: string;
+    link_url?: string;
+    description?: string;
+    keywords?: string;
+    source_url?: string;
+    source_name?: string;
+    is_expired?: boolean;
+  }) => 
+    api.put<ConferenceDDL>(`/notifications/conference-ddl/${id}`, data),
+  
+  deleteConferenceDDL: (id: number) => 
+    api.delete(`/notifications/conference-ddl/${id}`),
+  
+  triggerManualCrawl: () => 
+    api.post('/api/admin/crawl-conferences')
 }
 
 export const dashboardApi = {

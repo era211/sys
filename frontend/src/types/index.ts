@@ -169,9 +169,70 @@ export interface Notification {
   title: string
   content?: string
   type: string
+  source: string
   is_read: boolean
+  priority: number
+  expires_at?: string
   user_id?: number
+  created_by?: number
   created_at: string
+  updated_at?: string
+}
+
+export interface ConferenceDDL {
+  id: number
+  notification_id: number
+  conference_name: string
+  conference_name_en?: string
+  level: string
+  deadline_date: string
+  notification_date?: string
+  conference_date?: string
+  location?: string
+  link_url?: string
+  description?: string
+  keywords?: string
+  source_url?: string
+  source_name?: string
+  last_updated?: string
+  is_expired: boolean
+  created_at: string
+  updated_at?: string
+}
+
+export interface NotificationWithConferenceDDL extends Notification {
+  conference_ddl?: ConferenceDDL
+}
+
+export interface NotificationTypeOption {
+  value: string
+  label: string
+}
+
+export interface NotificationSourceOption {
+  value: string
+  label: string
+}
+
+export interface NotificationTypesResponse {
+  types: NotificationTypeOption[]
+  sources: NotificationSourceOption[]
+}
+
+export interface ConferenceDDLCreate {
+  notification_id: number
+  conference_name: string
+  conference_name_en?: string
+  level?: string
+  deadline_date: string
+  notification_date?: string
+  conference_date?: string
+  location?: string
+  link_url?: string
+  description?: string
+  keywords?: string
+  source_url?: string
+  source_name?: string
 }
 
 export interface DashboardStats {

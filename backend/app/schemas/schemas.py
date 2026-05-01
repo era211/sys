@@ -39,6 +39,18 @@ class NotificationType(str, Enum):
     WARNING = "warning"
     ERROR = "error"
     SUCCESS = "success"
+    GENERAL = "general"
+    CLEANING = "cleaning"
+    CONFERENCE_DDL = "conference_ddl"
+
+class NotificationSource(str, Enum):
+    MANUAL = "manual"
+    AUTO = "auto"
+
+class ConferenceLevel(str, Enum):
+    A = "A"
+    B = "B"
+    C = "C"
 
 class UserBase(BaseModel):
     username: str
@@ -374,19 +386,78 @@ class Maintenance(MaintenanceBase):
 class NotificationBase(BaseModel):
     title: str
     content: Optional[str] = None
-    type: str = "info"
+    type: str = "general"
+    source: str = "manual"
+    priority: int = 0
+    expires_at: Optional[datetime] = None
 
 class NotificationCreate(NotificationBase):
     user_id: Optional[int] = None
+
+class NotificationUpdate(BaseModel):
+    title: Optional[str] = None
+    content: Optional[str] = None
+    type: Optional[str] = None
+    priority: Optional[int] = None
+    expires_at: Optional[datetime] = None
+    is_read: Optional[bool] = None
 
 class Notification(NotificationBase):
     id: int
     is_read: bool
     user_id: Optional[int] = None
+    created_by: Optional[int] = None
     created_at: datetime
+    updated_at: Optional[datetime] = None
 
     class Config:
         from_attributes = True
+
+class ConferenceDDLBase(BaseModel):
+    conference_name: str
+    conference_name_en: Optional[str] = None
+    level: str = "C"
+    deadline_date: datetime
+    notification_date: Optional[datetime] = None
+    conference_date: Optional[date] = None
+    location: Optional[str] = None
+    link_url: Optional[str] = None
+    description: Optional[str] = None
+    keywords: Optional[str] = None
+    source_url: Optional[str] = None
+    source_name: Optional[str] = None
+
+class ConferenceDDLCreate(ConferenceDDLBase):
+    notification_id: int
+
+class ConferenceDDLUpdate(BaseModel):
+    conference_name: Optional[str] = None
+    conference_name_en: Optional[str] = None
+    level: Optional[str] = None
+    deadline_date: Optional[datetime] = None
+    notification_date: Optional[datetime] = None
+    conference_date: Optional[date] = None
+    location: Optional[str] = None
+    link_url: Optional[str] = None
+    description: Optional[str] = None
+    keywords: Optional[str] = None
+    source_url: Optional[str] = None
+    source_name: Optional[str] = None
+    is_expired: Optional[bool] = None
+
+class ConferenceDDL(ConferenceDDLBase):
+    id: int
+    notification_id: int
+    last_updated: Optional[datetime] = None
+    is_expired: bool = False
+    created_at: datetime
+    updated_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+class NotificationWithConferenceDDL(Notification):
+    conference_ddl: Optional[ConferenceDDL] = None
 
 class ItemBase(BaseModel):
     name: str

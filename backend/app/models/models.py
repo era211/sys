@@ -181,20 +181,68 @@ class Maintenance(Base):
 
     device = relationship("Device", back_populates="maintenances")
 
+class NotificationType(str, PyEnum):
+    GENERAL = "general"
+    CLEANING = "cleaning"
+    CONFERENCE_DDL = "conference_ddl"
+
+class NotificationSource(str, PyEnum):
+    MANUAL = "manual"
+    AUTO = "auto"
+
 class Notification(Base):
     __tablename__ = "notifications"
 
     id = Column(Integer, primary_key=True, index=True)
     title = Column(String(200), nullable=False)
     content = Column(Text, nullable=True)
-    type = Column(String(20), default="info")
+    type = Column(String(20), default=NotificationType.GENERAL)
+    source = Column(String(20), default=NotificationSource.MANUAL)
     is_read = Column(Boolean, default=False)
+    priority = Column(Integer, default=0)
+    expires_at = Column(DateTime(timezone=True), nullable=True)
     
     user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    created_by = Column(Integer, ForeignKey("users.id"), nullable=True)
     
     created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
-    user = relationship("User", back_populates="notifications")
+    user = relationship("User", back_populates="notifications", foreign_keys=[user_id])
+    creator = relationship("User", foreign_keys=[created_by])
+    conference_ddl = relationship("ConferenceDDL", back_populates="notification", uselist=False, cascade="all, delete-orphan")
+
+class ConferenceLevel(str, PyEnum):
+    A = "A"
+    B = "B"
+    C = "C"
+
+class ConferenceDDL(Base):
+    __tablename__ = "conference_ddls"
+
+    id = Column(Integer, primary_key=True, index=True)
+    notification_id = Column(Integer, ForeignKey("notifications.id"), unique=True, nullable=False)
+    
+    conference_name = Column(String(200), nullable=False)
+    conference_name_en = Column(String(200), nullable=True)
+    level = Column(String(10), default=ConferenceLevel.C)
+    deadline_date = Column(DateTime(timezone=True), nullable=False)
+    notification_date = Column(DateTime(timezone=True), nullable=True)
+    conference_date = Column(Date, nullable=True)
+    location = Column(String(200), nullable=True)
+    link_url = Column(String(500), nullable=True)
+    description = Column(Text, nullable=True)
+    keywords = Column(String(500), nullable=True)
+    
+    source_url = Column(String(500), nullable=True)
+    source_name = Column(String(100), nullable=True)
+    last_updated = Column(DateTime(timezone=True), nullable=True)
+    is_expired = Column(Boolean, default=False)
+    
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+    notification = relationship("Notification", back_populates="conference_ddl")
 
 class Item(Base):
     __tablename__ = "items"

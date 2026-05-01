@@ -1,14 +1,18 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from contextlib import asynccontextmanager
+from sqlalchemy.orm import Session
 from app.routers import items, auth, users, laboratories, devices, reservations, experiments, attendances, maintenances, notifications, dashboard
 from app.routers import lab_profiles, teachers, research_directions, research_achievements, lab_members, team_activities
 from app.routers import servers, compute_tasks, usage_records, uploads, workstations
 from app.routers import finance_categories, finance_records, finance_logs, papers
-from app.database import engine, Base
+from app.database import engine, Base, get_db
 from app.models.models import User, WorkStation
 from app.database import SessionLocal
 from app.utils.auth import get_password_hash
+from app.utils.scheduler import init_scheduler, shutdown_scheduler, conference_scheduler
+from app.utils.permissions import can_delete, Module
 
 Base.metadata.create_all(bind=engine)
 
@@ -95,7 +99,13 @@ def init_db():
 
 init_db()
 
-app = FastAPI(title="研究生实验室管理系统", version="1.0.0")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    init_scheduler()
+    yield
+    shutdown_scheduler()
+
+app = FastAPI(title="研究生实验室管理系统", version="1.0.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -142,3 +152,13 @@ def read_root():
 @app.get("/health")
 def health_check():
     return {"status": "healthy"}
+
+@app.post("/api/admin/crawl-conferences")
+def manual_crawl_conferences(
+    current_user: User = Depends(auth.get_current_active_user)
+):
+    if not can_delete(current_user.role, Module.NOTIFICATIONS):
+        raise HTTPException(status_code=403, detail="权限不足")
+    
+    result = conference_scheduler.run_manual_crawl()
+    return result
