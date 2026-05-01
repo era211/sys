@@ -134,6 +134,10 @@
             <el-icon><Document /></el-icon>
             <template #title>经费记录</template>
           </el-menu-item>
+          <el-menu-item v-if="userStore.isTeacher || userStore.isAdmin" index="/finance-categories">
+            <el-icon><FolderOpened /></el-icon>
+            <template #title>经费类别</template>
+          </el-menu-item>
           <el-menu-item v-if="userStore.isTeacher || userStore.isAdmin" index="/finance-stats">
             <el-icon><DataLine /></el-icon>
             <template #title>经费统计</template>
@@ -224,7 +228,7 @@ import {
   Calendar, Reading, Clock, Tools, Bell, Checked, Close,
   ArrowDown, Expand, Fold, SwitchButton,
   InfoFilled, DataLine, Document, Histogram,
-  Money
+  Money, FolderOpened
 } from '@element-plus/icons-vue'
 import { useUserStore, useNotificationStore } from '../stores'
 import { attendanceApi } from '../api'

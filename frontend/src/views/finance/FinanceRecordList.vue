@@ -183,7 +183,13 @@
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item label="类别" prop="category_id">
-              <el-select v-model="form.category_id" placeholder="请选择类别" style="width: 100%" filterable>
+              <el-select 
+                v-model="form.category_id" 
+                placeholder="请选择类别" 
+                style="width: 100%" 
+                filterable
+                :disabled="categories.length === 0"
+              >
                 <el-option
                   v-for="cat in filteredCategories"
                   :key="cat.id"
@@ -191,6 +197,13 @@
                   :value="cat.id"
                 />
               </el-select>
+              <div v-if="categories.length === 0" class="category-tip">
+                <el-icon style="margin-right: 4px;"><Warning /></el-icon>
+                暂无类别数据，请先
+                <router-link to="/finance-categories" style="color: #409eff;">管理类别</router-link>
+                或
+                <el-button type="primary" link size="small" @click="handleInitCategories">初始化默认类别</el-button>
+              </div>
             </el-form-item>
           </el-col>
           <el-col :span="12">
@@ -282,7 +295,7 @@
 import { ref, reactive, computed, onMounted, watch } from 'vue'
 import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from 'element-plus'
 import {
-  Plus, Search, Download, TrendCharts, Wallet, Money, Document
+  Plus, Search, Download, TrendCharts, Wallet, Money, Document, Warning
 } from '@element-plus/icons-vue'
 import { useUserStore } from '../../stores'
 import { financeRecordApi, financeCategoryApi } from '../../api'
@@ -397,6 +410,16 @@ const fetchCategories = async () => {
     categories.value = response.data
   } catch (error) {
     ElMessage.error('获取类别列表失败')
+  }
+}
+
+const handleInitCategories = async () => {
+  try {
+    await financeCategoryApi.initDefaultCategories()
+    ElMessage.success('初始化默认类别成功')
+    fetchCategories()
+  } catch (error: any) {
+    ElMessage.error(error.response?.data?.detail || '初始化失败')
   }
 }
 
@@ -669,5 +692,18 @@ onMounted(() => {
   display: flex;
   justify-content: flex-end;
   padding-top: 20px;
+}
+
+.category-tip {
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  color: #e6a23c;
+  margin-top: 4px;
+}
+
+.category-tip a {
+  margin-left: 2px;
+  margin-right: 2px;
 }
 </style>

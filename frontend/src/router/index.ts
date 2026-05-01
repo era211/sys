@@ -141,6 +141,12 @@ const routes: RouteRecordRaw[] = [
         meta: { title: '经费记录' }
       },
       {
+        path: 'finance-categories',
+        name: 'FinanceCategories',
+        component: () => import('../views/finance/FinanceCategoryList.vue'),
+        meta: { title: '经费类别', requiresTeacher: true }
+      },
+      {
         path: 'finance-stats',
         name: 'FinanceStats',
         component: () => import('../views/finance/FinanceStats.vue'),
